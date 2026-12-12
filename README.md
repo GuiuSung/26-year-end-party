@@ -11,3 +11,5 @@
 폰트: [Pretendard](https://github.com/orioncactus/pretendard) (SIL Open Font License 1.1) — 인터넷 없이도 보이도록 필요한 글자만 `index.html`에 임베딩 (원본은 `fonts/`)
 
 문구를 바꿔 새 글자가 생기면 `pip install fonttools brotli && python3 scripts/embed-font.py` 를 다시 실행하세요.
+
+이미지: `images/` 폴더(표지 로고, 책 사진, 『사피엔스』 표지, 그래픽 히스토리 컷, 자격증 이미지). `index.html`과 같은 위치에 두어야 보입니다.
