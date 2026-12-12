@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<script>
+(function(){
+  var E = [];
+  window.__htmldeckErr = E;
+  function rec(kind, text){
+    if (E.length < 50) E.push(kind + ': ' + String(text).slice(0, 300));
+  }
+  window.addEventListener('error', function(e){
+    var t = e && e.target;
+    if (t && t !== window && t.tagName) rec('resource', t.tagName + ' ' + (t.src || t.href || ''));
+    else rec('error', (e && e.message) || 'error');
+  }, true);
+  window.addEventListener('unhandledrejection', function(e){
+    var r = e && e.reason;
+    rec('rejection', (r && (r.message || r)) || 'rejection');
+  });
+  var ce = console.error;
+  console.error = function(){
+    rec('console.error', Array.prototype.join.call(arguments, ' '));
+    return ce.apply(console, arguments);
+  };
+})();
+</script>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>그거 굳이 왜 해요? — 벽돌책완독클럽</title>
+<style>
+  @font-face{font-family:"Pretendard Variable";font-weight:45 920;font-style:normal;font-display:swap;src:url("fonts/PretendardVariable.woff2") format("woff2-variations")}
+  :root{
+    --navy:#0F2A43; --deep:#1B4F8C; --accent:#4E9BE0;
+    --base:#FAFBFC; --gray:#4A4F55; --line:#D9DDE2;
+    --on-dark:#E7ECF2;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%;background:#0b1f33;overflow:hidden}
+  body{font-family:"Pretendard Variable","Pretendard","Noto Sans KR","Noto Sans CJK KR",system-ui,sans-serif;
+       -webkit-font-smoothing:antialiased;word-break:keep-all}
+
+  /* 16:9 stage, scaled to fit */
+  #stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center center}
+  .slide{position:absolute;inset:0;padding:110px 140px;display:flex;flex-direction:column;justify-content:center;
+         opacity:0;visibility:hidden;transition:opacity .45s ease,visibility .45s}
+  .slide.active{opacity:1;visibility:visible}
+  .dark{background:var(--navy);color:var(--on-dark)}
+  .light{background:var(--base);color:var(--gray)}
+
+  /* type scale */
+  .kicker{font-size:24px;font-weight:600;letter-spacing:.04em;color:var(--accent);margin-bottom:28px}
+  h1{font-size:96px;font-weight:800;line-height:1.15;letter-spacing:-.02em}
+  h2{font-size:56px;font-weight:700;line-height:1.25;letter-spacing:-.015em}
+  h3{font-size:34px;font-weight:600;line-height:1.35}
+  p,li{font-size:30px;line-height:1.55}
+  .dark h1,.dark h2,.dark h3{color:#FFFFFF}
+  .light h1,.light h2,.light h3{color:var(--navy)}
+  .muted{opacity:.62}
+  .center{align-items:center;text-align:center}
+  .em{color:var(--accent)}
+  .light .em{color:var(--deep)}
+
+  /* signature: small accent square beside the title */
+  .t{display:flex;align-items:stretch;gap:24px;margin-bottom:56px}
+  .t::before{content:"";flex:0 0 14px;background:var(--accent);border-radius:2px}
+  .t h2{margin:0}
+
+  /* layouts */
+  .split{display:grid;grid-template-columns:42% 1fr;gap:80px;align-items:center}
+  .cols{display:grid;gap:40px}
+  .cols.c2{grid-template-columns:1fr 1fr}
+  .cols.c3{grid-template-columns:repeat(3,1fr)}
+  .cols.c4{grid-template-columns:repeat(4,1fr)}
+  .card{border:1.5px solid rgba(217,221,226,.28);border-radius:16px;padding:40px 40px}
+  .light .card{border-color:var(--line);background:#FFFFFF}
+  .card .big{font-size:64px;font-weight:800;color:#FFFFFF;line-height:1.1;margin-bottom:16px}
+  .light .card .big{color:var(--navy)}
+  .card .lab{font-size:24px;font-weight:600;color:var(--accent);margin-bottom:18px;letter-spacing:.02em}
+  .card p{font-size:27px}
+  .card.hl{border-color:var(--accent);background:rgba(78,155,224,.08)}
+  ul.clean{list-style:none}
+  ul.clean li{padding-left:38px;position:relative;margin:16px 0}
+  ul.clean li::before{content:"";position:absolute;left:0;top:.62em;width:14px;height:2px;background:var(--accent)}
+  .divider{height:1.5px;background:rgba(217,221,226,.25);margin:44px 0}
+  .light .divider{background:var(--line)}
+
+  /* books */
+  .books{display:flex;gap:36px;align-items:flex-end;justify-content:center}
+  .book{width:150px;border-radius:6px 10px 10px 6px;display:flex;align-items:center;justify-content:center;
+        writing-mode:vertical-rl;font-size:34px;font-weight:700;letter-spacing:.2em;color:#FFFFFF}
+  .book small{font-size:18px;font-weight:500;letter-spacing:.05em;opacity:.8;margin-top:18px}
+
+  /* timeline */
+  .tl{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:32px;padding-top:64px}
+  .tl::before{content:"";position:absolute;left:0;right:0;top:20px;height:2px;background:rgba(217,221,226,.3)}
+  .tl .step{position:relative}
+  .tl .step::before{content:"";position:absolute;top:-52px;left:0;width:18px;height:18px;border-radius:50%;
+                   background:var(--navy);border:3px solid var(--line)}
+  .tl .step.on::before{background:var(--accent);border-color:var(--accent);width:22px;height:22px;top:-54px}
+  .tl .when{font-size:22px;color:var(--accent);font-weight:600;margin-bottom:10px}
+  .tl h3{font-size:36px;margin-bottom:14px}
+  .tl p{font-size:24px;line-height:1.5;opacity:.75}
+  .tl .step.dim{opacity:.4}
+
+  .quote{font-size:60px;font-weight:700;line-height:1.4;letter-spacing:-.015em}
+  .arrow{font-size:40px;color:var(--accent);margin:28px 0}
+  .flow{display:flex;align-items:center;justify-content:center;gap:36px;font-size:48px;font-weight:700;color:#FFFFFF}
+  .flow span.a{color:var(--accent);font-weight:400}
+
+  /* chrome */
+  #progress{position:fixed;left:0;bottom:0;height:4px;background:var(--accent);transition:width .35s;z-index:5}
+  #count{position:fixed;right:22px;bottom:14px;font-size:14px;color:rgba(231,236,242,.45);z-index:5;
+         font-variant-numeric:tabular-nums;font-family:inherit}
+  #notes{position:fixed;left:0;right:0;bottom:0;max-height:42vh;overflow:auto;background:rgba(8,20,33,.96);
+         color:var(--on-dark);padding:22px 32px 30px;font-size:18px;line-height:1.7;z-index:6;display:none;
+         border-top:2px solid var(--accent);white-space:pre-line}
+  #notes.show{display:block}
+  #notes b{color:var(--accent)}
+  #help{position:fixed;top:14px;right:18px;font-size:13px;color:rgba(231,236,242,.4);z-index:5;transition:opacity 1s}
+  aside.note{display:none}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- 1 · 표지 -->
+<section class="slide dark center">
+  <div class="kicker">벽돌책완독클럽</div>
+  <h1>그거 굳이<br>왜 해요?</h1>
+  <p class="muted" style="margin-top:40px">벽돌책완독클럽이 『사피엔스』에서 발견한 것</p>
+  <p style="margin-top:72px;font-size:24px" class="muted">성건우 · 벽돌책완독클럽 호스트</p>
+  <aside class="note">안녕하세요, 벽돌책완독클럽 호스트를 맡고 있는 성건우입니다.
+HFK의 여러 클럽 중 아마 가장 비효율적인 활동을 하는 클럽을 맡고 있어서, 슬기님이 저를 추천하신 게 아닌가 싶습니다.</aside>
+</section>
+
+<!-- 2 · 99초 vs 3개월 -->
+<section class="slide dark">
+  <div class="cols c2" style="gap:56px">
+    <div class="card">
+      <div class="lab">요약 영상</div>
+      <div class="big">99초</div>
+      <p class="muted">"사피엔스 99초 만에 읽기"</p>
+    </div>
+    <div class="card hl">
+      <div class="lab">벽돌책완독클럽</div>
+      <div class="big">3개월</div>
+      <p class="muted">636쪽을 처음부터 끝까지</p>
+    </div>
+  </div>
+  <p style="margin-top:64px;text-align:center;font-size:34px">같은 책을, 저희는 <b class="em">굳이</b> 이렇게 읽었습니다.</p>
+  <aside class="note">99초 만에 요약, 아니 요즘은 몇 초도 안 걸려서 636쪽을 요약해주는데요, 이걸 저희는 3개월 동안 붙잡고 읽었습니다.
+(참고: 노션에 있던 유튜브 캡처는 인물 사진이 들어 있어 슬라이드에 넣지 않고 텍스트로 대체했어요.)</aside>
+</section>
+
+<!-- 3 · 클럽 소개 -->
+<section class="slide dark">
+  <div class="split">
+    <div>
+      <div class="t"><h2>벽돌책완독클럽</h2></div>
+      <ul class="clean">
+        <li>한 권에 <b class="em">3개월</b></li>
+        <li>매주 <b class="em">50~70쪽</b></li>
+        <li>혼자서는 끝까지 못 읽는 두꺼운 책을, 함께</li>
+      </ul>
+    </div>
+    <div class="books">
+      <div class="book" style="height:440px;background:var(--deep)">코스모스<small>칼 세이건</small></div>
+      <div class="book" style="height:500px;background:var(--accent)">사피엔스<small>유발 하라리</small></div>
+      <div class="book" style="height:470px;background:#2a4a6b">총균쇠<small>재레드 다이아몬드</small></div>
+    </div>
+  </div>
+  <aside class="note">클럽 소개: 한 권에 3개월, 주 50~70쪽.</aside>
+</section>
+
+<!-- 4 · 혼자서는 실패 -->
+<section class="slide dark">
+  <div class="t"><h2>다들 한 번쯤, 혼자 도전했다가</h2></div>
+  <div class="cols c2">
+    <div class="card">
+      <div class="lab">왕교님 · 『총균쇠』</div>
+      <p>프롤로그에 나오는<br><b style="color:#fff">얄리의 질문</b>만 수차례 반복해서 읽음</p>
+    </div>
+    <div class="card">
+      <div class="lab">저 · 『코스모스』</div>
+      <p>대출하고 <b style="color:#fff">1장도 못 읽은 채</b> 반납,<br>몇 번인지 모름</p>
+    </div>
+  </div>
+  <aside class="note">다들 한 번쯤 혼자 도전했다 실패한 적 있으실 거 같습니다.
+클럽원인 왕교님은 『총균쇠』 프롤로그에 나오는 얄리의 질문만 수차례 반복해서 읽었다고 말씀해주셨고요.
+저도 코스모스를 대출하고 1장도 못 읽은 채 반납한 게 몇 번인지 모르겠네요.
+[채울 것] 끝까지 읽어서 얻은 순간이 있다면 이 근처에 짧게.</aside>
+</section>
+
+<!-- 5 · 두 가지 목적 -->
+<section class="slide dark">
+  <div class="t"><h2>모임의 두 가지 목적</h2></div>
+  <div class="cols c2" style="gap:56px">
+    <div class="card">
+      <div class="big">완독</div>
+      <p class="muted">끝까지 읽는 것, 그 자체</p>
+    </div>
+    <div class="card hl">
+      <div class="big">지적 허영심</div>
+      <ul class="clean" style="margin-top:8px">
+        <li style="font-size:26px">표지가 예쁜 책부터</li>
+        <li style="font-size:26px">어디 가서 꺼드럭댈 수 있는 책으로</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="note">모임의 두 가지 목적: 완독, 그리고 지적 허영심 → 가볍게 웃고 넘어가기.
+책 고를 때도 표지가 예쁜 책들을 먼저 골랐습니다. 코스모스, 사피엔스, 총균쇠 모두 다.
+그리고 어디 가서 꺼드럭댈 수 있는 책들로 골랐어요.
+이동진 평론가님 말처럼 이런 허영심이 있어야 내 빈 곳을 더 잘 채워줄 수 있을 것 같았거든요.</aside>
+</section>
+
+<!-- 6 · 질문 -->
+<section class="slide light center">
+  <p class="muted" style="font-size:32px;margin-bottom:36px">"그냥 요약 보면 되지, 그거 굳이 왜 해요?"</p>
+  <h2 style="font-size:64px">그런데 효율적인 것들이<br>정말 우리를 <span class="em">행복</span>하게 했을까요?</h2>
+  <aside class="note">"그거 왜 해요?" 이런 질문을 자주 받습니다. 그냥 요약 정리한 거 보면 안 되냐고요. 굳이 그걸 뭐 하러 읽냐고요.
+지금 시대에 굳이굳이 이걸 왜 하는지 의문이 드는 게 어쩌면 당연한 것 같습니다.
+그런데 과연 그 효율적인 것들이 정말 우리를 행복하게 했을까요?
+벽돌책완독클럽 시즌2 책이었던 사피엔스에서 이 질문을 좀 더 고민해보겠습니다.</aside>
+</section>
+
+<!-- 7 · 사피엔스 30초 -->
+<section class="slide dark">
+  <div class="t"><h2>『사피엔스』, 네 번의 혁명</h2></div>
+  <p class="muted" style="margin:-24px 0 24px">별 볼 일 없던 동물은 어떻게 지구의 주인이 되었나</p>
+  <div class="tl">
+    <div class="step"><div class="when">약 7만 년 전</div><h3>인지혁명</h3><p>보이지 않는 것을 믿고 이야기하는 능력</p></div>
+    <div class="step on"><div class="when">약 1만 2천 년 전</div><h3 style="color:var(--accent)">농업혁명</h3><p>사냥과 채집을 멈추고 정착해 농사를 짓다</p></div>
+    <div class="step"><div class="when">수천 년에 걸쳐</div><h3>인류의 통합</h3><p>돈, 제국, 종교라는 공통의 이야기</p></div>
+    <div class="step"><div class="when">약 500년 전</div><h3>과학혁명</h3><p>'우리는 모른다'를 인정하며 시작된 진보</p></div>
+  </div>
+  <aside class="note">사피엔스 30초 줄거리: 별 볼 일 없던 동물이 어떻게 지구의 주인이 되었는지를 네 번의 혁명으로 설명하는 책.
+· 인지혁명(약 7만 년 전): 보이지 않는 것을 믿고 이야기하는 능력이 생겨, 낯선 사람들과도 대규모로 협력할 수 있게 됨
+· 농업혁명(약 1만 2천 년 전): 사냥과 채집을 멈추고 한곳에 정착해 농사를 짓기 시작함
+· 인류의 통합: 돈, 제국, 종교라는 공통의 이야기가 인류를 하나의 세계로 묶음
+· 과학혁명(약 500년 전): '우리는 모른다'를 인정하면서 폭발적인 진보가 시작됨
+연결: "오늘은 이 중 두 번째, 농업혁명을 보려 합니다. 학교에서 '진보'라고 배운 바로 그 사건인데요, 하라리는 이걸 '역사상 최대의 사기'라고 부릅니다."</aside>
+</section>
+
+<!-- 8 · 역사상 최대의 사기 -->
+<section class="slide dark">
+  <div class="kicker">농업혁명</div>
+  <h2 style="margin-bottom:60px">인류 역사상 가장 효율적인 전환,<br>그리고 <span class="em">"역사상 최대의 사기"</span></h2>
+  <div class="cols c3">
+    <div class="card"><div class="lab">일</div><p>수렵채집인보다<br><b style="color:#fff">더 오래</b> 일했다</p></div>
+    <div class="card"><div class="lab">음식</div><p>수렵채집인보다<br><b style="color:#fff">더 단조롭게</b> 먹었다</p></div>
+    <div class="card"><div class="lab">건강</div><p>수렵채집인보다<br><b style="color:#fff">더 자주</b> 아팠다</p></div>
+  </div>
+  <p style="margin-top:56px;font-size:34px">늘어난 건 개인의 행복이 아니라, <b class="em">인구</b>였다.</p>
+  <aside class="note">농업혁명은 인류 역사상 가장 효율적인 전환이었다.
+하지만 농부들은 수렵채집인보다 더 오래 일했고, 더 단조롭게 먹었고, 질병에 더 시달렸다.
+늘어난 건 개인의 행복이 아니라 인구였다.</aside>
+</section>
+
+<!-- 9 · 사치의 덫 -->
+<section class="slide dark center">
+  <div class="kicker">사치의 덫</div>
+  <p class="quote">한 번 누린 편리함은<br>곧 <span class="em">필수품</span>이 되어 우리를 묶는다</p>
+  <aside class="note">한 번 누린 편리함은 곧 필수품이 되어 우리를 묶는다: "사치의 덫".
+전환: "그럼 농부들은 왜 다시 수렵채집으로 돌아가지 않았을까요?"</aside>
+</section>
+
+<!-- 10 · 당연한 삶 -->
+<section class="slide dark center">
+  <p class="muted" style="font-size:34px">농부들은 왜 돌아가지 않았을까?</p>
+  <div class="arrow">↓</div>
+  <p class="quote">몇 세대가 지나자<br>밀밭에 묶인 삶이 <span class="em">'당연한 삶'</span>이 되었다</p>
+  <aside class="note">몇 세대가 지나자 아무도 이전의 삶을 기억하지 못했고, 밀밭에 묶인 삶이 그냥 '당연한 삶'이 되었기 때문입니다.</aside>
+</section>
+
+<!-- 11 · 상상의 질서 -->
+<section class="slide dark">
+  <div class="t"><h2>상상의 질서</h2></div>
+  <p style="margin-bottom:56px">우리가 <b class="em">'당연하다'</b>고 믿는 것들은, 함께 믿기 때문에 작동한다</p>
+  <div class="cols c4">
+    <div class="card" style="text-align:center"><div class="big" style="font-size:52px;margin:0">돈</div></div>
+    <div class="card" style="text-align:center"><div class="big" style="font-size:52px;margin:0">국가</div></div>
+    <div class="card" style="text-align:center"><div class="big" style="font-size:52px;margin:0">법</div></div>
+    <div class="card" style="text-align:center"><div class="big" style="font-size:52px;margin:0">위계</div></div>
+  </div>
+  <aside class="note">이렇게 우리가 '당연하다'고 믿게 되는 것들을 하라리는 "상상의 질서"라고 부릅니다. 앞서 말한, 보이지 않는 것을 믿는 능력이 만든 질서죠.
+돈, 국가, 법, 사회의 위계도 함께 믿기 때문에 작동하는 상상의 질서입니다.</aside>
+</section>
+
+<!-- 12 · 영원한 질서는 없다 -->
+<section class="slide light center">
+  <h2 style="font-size:72px">역사에서 영원했던<br>상상의 질서는 없었다</h2>
+  <p style="margin-top:44px;font-size:32px">당연함은 생각보다 자주 바뀝니다</p>
+  <aside class="note">역사에서 영원했던 상상의 질서는 없었다.
+"당연함은 생각보다 자주 바뀝니다. 그리고 그건 먼 역사 속 이야기만은 아닙니다."</aside>
+</section>
+
+<!-- 13 · 평생 보장된다고 믿었던 것들 -->
+<section class="slide dark">
+  <div class="t"><h2>평생 보장된다고 믿었던 것들</h2></div>
+  <div class="cols c3">
+    <div class="card"><div class="big" style="font-size:54px">시험 성적</div></div>
+    <div class="card"><div class="big" style="font-size:54px">학벌</div></div>
+    <div class="card"><div class="big" style="font-size:54px">자격증</div></div>
+  </div>
+  <p style="margin-top:56px;font-size:32px" class="muted">한 사람을 평생 설명해준다고, 우리가 함께 믿어 온 이야기</p>
+  <aside class="note">이런 사회의 큰 질서 이외에도 우리가 당연시 믿어온 것들이 많습니다.
+시험 성적, 학벌, 자격증: 한 사람을 평생 보장해준다고 함께 믿어 온 이야기.
+(톤: "무의미하다"가 아니라 "그것만으로는 한 사람이 설명되지 않는다")</aside>
+</section>
+
+<!-- 14 · 무엇이 나를 설명할까 -->
+<section class="slide light center">
+  <p class="muted" style="font-size:32px;margin-bottom:28px">남이 정해준 '당연함'은 언젠가 바뀐다</p>
+  <h2 style="font-size:68px">그렇다면,<br>무엇이 <span class="em">나</span>를 설명할까?</h2>
+  <aside class="note">"남이 정해준 '당연함'은 언젠가 바뀝니다. 그렇다면 무엇이 한 사람을, 나를 설명할까요?
+저는 그 답이 남이 정해준 기준이 아니라, 내가 스스로 고른 것에 있다고 생각합니다."</aside>
+</section>
+
+<!-- 15 · 마음의 집 -->
+<section class="slide dark center">
+  <div class="kicker">메인</div>
+  <p class="quote">믿어 온 이야기들이 흔들릴수록<br><span class="em">마음이 기댈 곳</span>이 필요하다</p>
+  <aside class="note">우리가 믿어 온 이야기들이 흔들릴수록 마음의 집이 필요한 것 같습니다.</aside>
+</section>
+
+<!-- 16 · 기댈 곳은 효율적이지 않다 -->
+<section class="slide dark">
+  <div class="t"><h2>그 기댈 곳은, 대개 효율적이지 않다</h2></div>
+  <div class="cols c2" style="gap:56px">
+    <div class="card">
+      <div class="lab">효율적인 것</div>
+      <h3 style="margin-bottom:18px">다른 목적을 위한 수단</h3>
+      <p class="muted">바깥의 기준이 바뀌면 함께 흔들린다<br>(스펙은 남이 인정해줘야 의미가 있다)</p>
+    </div>
+    <div class="card hl">
+      <div class="lab">비효율적인 것</div>
+      <h3 style="margin-bottom:18px">그 자체가 목적</h3>
+      <p class="muted">기준이 바뀌어도 남는다<br>(달리기는 내가 좋아하면 그걸로 충분하다)</p>
+    </div>
+  </div>
+  <aside class="note">기댈 곳은 대개 효율적이지 않다: 돈도 스펙도 되지 않으니, 효율의 잣대로 보면 낭비다.
+· 수단과 목적: 효율적인 것은 다른 목적을 위한 수단이라 바깥의 기준이 바뀌면 함께 흔들린다. 비효율적인 것은 그 자체가 목적이라 기준이 바뀌어도 남는다.
+· 정지우 작가가 기댈 곳으로 꼽은 종교, 고전, 예술, 운동, 그리고 작가 자신의 의지처인 15살부터 매일 밤 들어간 글쓰기의 세계는 모두 당장의 쓸모와 거리가 멀다.
+· 사치의 덫 회수: 효율로 얻은 편리함은 금세 '당연함'이 되어버려서 기댈 곳이 되지 못한다.</aside>
+</section>
+
+<!-- 17 · 취향이 쌓여 내가 된다 -->
+<section class="slide dark">
+  <div class="t"><h2>취향이 쌓여, 내가 된다</h2></div>
+  <p style="font-size:34px;margin-bottom:48px">무엇을 사랑하고 무엇에 몰입해 왔는지가 한 사람을 설명한다</p>
+  <div class="cols c2" style="gap:56px">
+    <div class="card"><p>효율적인 선택은<br><b style="color:#fff;font-size:36px">누구나 비슷하다</b></p></div>
+    <div class="card hl"><p>비효율적인 선택은<br><b class="em" style="font-size:36px">그 사람만의 것이다</b></p></div>
+  </div>
+  <aside class="note">그런 취향이 쌓여 내가 된다: 무엇을 사랑하고 몰입해 왔는지가 한 사람을 설명한다.
+효율적인 선택은 누구나 비슷하지만, 비효율적인 선택은 그 사람만의 것이다.</aside>
+</section>
+
+<!-- 18 · 처음엔 허영이었다 -->
+<section class="slide dark center">
+  <p class="muted" style="font-size:34px">처음엔 허영이었습니다</p>
+  <div class="arrow">↓</div>
+  <p class="quote">두 권, 세 권 쌓이니<br>어느덧 그게 <span class="em">저를 설명</span>하더라고요</p>
+  <p style="margin-top:48px;font-size:28px" class="muted">무엇에 허영을 부리는지가 곧 '되고 싶은 나'의 예고편</p>
+  <aside class="note">지적 허영심 회수.
+처음엔 허영이었습니다. 그런데 두 권, 세 권 쌓이니 어느덧 그게 저를 설명하더라고요.
+시작이 순수하지 않아도 된다. 무엇에 허영을 부리는지가 곧 "되고 싶은 나"의 예고편.
+결국 허영심이든 어떤 계기로든 '그거 굳이 왜 해?'라는 것들이 내가 누구인지 설명해줄 것 같습니다. 그리고 그런 것들이 내가 기댈 곳이기도 하고요.</aside>
+</section>
+
+<!-- 19 · 우리 곁의 굳이 -->
+<section class="slide dark">
+  <div class="t"><h2>꼭 책이 아니더라도, 우리 곁의 '굳이'</h2></div>
+  <div class="cols c2" style="gap:56px">
+    <div class="card"><div class="lab">제 배우자</div><p>굳이 노트를 꾸미고,<br>굳이 재봉틀로 핸드워머를 만든다</p></div>
+    <div class="card hl"><div class="lab">다음 발표 · 유진님</div><p>굳이 제철에<br>하는 것들</p></div>
+  </div>
+  <aside class="note">꼭 책이 아니더라도 우리는 '굳이' 하는 비효율적인 것들이 많은 것 같습니다.
+· 제 배우자는 집에서 굳이 노트를 꾸미고, 재봉틀을 돌려 핸드워머를 만들곤 하고요.
+· [채울 것] 저희 팀에는 굳이 ...
+· 그리고 제 다음 발표에는 유진님께서 굳이 제철에 하는 것들에 대해 설명해주실 예정입니다.</aside>
+</section>
+
+<!-- 20 · 되짚기 -->
+<section class="slide dark center">
+  <div class="kicker">정리</div>
+  <div class="flow">
+    <span>굳이 읽는 벽돌책</span><span class="a">→</span>
+    <span>흔들리는 믿음</span><span class="a">→</span>
+    <span>쌓이는 취향</span>
+  </div>
+  <aside class="note">굳이 벽돌책을 왜 읽는지부터 시작해서 사피엔스에서 얻었던 교훈들을 거쳐, 이런 비효율적인 것들이 내 취향을 만들고, 결국 이 취향과 관심과 경험들이 급변하는 시대에 내가 기댈 곳이 될 수 있지 않을까 싶습니다.</aside>
+</section>
+
+<!-- 21 · 한 줄 메시지 -->
+<section class="slide light center">
+  <p class="quote" style="font-size:58px;color:var(--navy)">효율적이지 않은 취향이 쌓여 <span class="em">나</span>를 만들고,<br>믿어 온 것들이 흔들릴 때<br>그것이 <span class="em">마음이 기댈 곳</span>이 된다</p>
+  <aside class="note">"효율적이지 않은 취향이 쌓여 나를 만들고, 믿어 온 것들이 흔들릴 때 그것이 마음이 기댈 곳이 됩니다."
+귀한 연말 시간에 여기 굳이 와주신 여러분도 어쩌면 효율적이지 않게 시간을 보내고 계시다고 볼 수도 있겠지만, 이런 시간들과 경험들이 모여 '나'의 취향을 만들고, 올해를 돌아봤을 때 마음의 작은 기댈 곳이 되어 주기를 기도하겠습니다. 감사합니다.</aside>
+</section>
+
+<!-- 22 · 감사 -->
+<section class="slide dark center">
+  <h1>감사합니다</h1>
+  <p class="muted" style="margin-top:40px">질문 환영합니다</p>
+  <p style="margin-top:80px;font-size:22px" class="muted">벽돌책완독클럽 · 『사피엔스』 유발 하라리 · 정지우 작가의 글 · 『살면서 한번은 벽돌책』 장강명</p>
+  <aside class="note">질의응답 5분.</aside>
+</section>
+
+</div>
+
+<div id="progress"></div>
+<div id="count"></div>
+<div id="help">← → 이동 · F 전체화면 · N 발표자 노트</div>
+<div id="notes"></div>
+
+<script>
+(function(){
+  const stage=document.getElementById('stage');
+  const slides=[...document.querySelectorAll('.slide')];
+  const prog=document.getElementById('progress'), count=document.getElementById('count');
+  const notes=document.getElementById('notes'), help=document.getElementById('help');
+  let i=0;
+
+  function fit(){
+    const s=Math.min(innerWidth/1600, innerHeight/900);
+    stage.style.transform=`translate(-50%,-50%) scale(${s})`;
+  }
+  function show(n){
+    i=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach((el,k)=>el.classList.toggle('active',k===i));
+    prog.style.width=((i+1)/slides.length*100)+'%';
+    count.textContent=(i+1)+' / '+slides.length;
+    const note=slides[i].querySelector('aside.note');
+    notes.innerHTML='<b>노트 '+(i+1)+'</b>\n'+(note?note.innerHTML:'');
+    if(location.hash!=='#'+(i+1)) history.replaceState(null,'','#'+(i+1));
+  }
+  addEventListener('keydown',e=>{
+    if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();show(i+1)}
+    else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();show(i-1)}
+    else if(e.key==='Home') show(0);
+    else if(e.key==='End') show(slides.length-1);
+    else if(e.key==='n'||e.key==='N') notes.classList.toggle('show');
+    else if(e.key==='f'||e.key==='F'){
+      if(!document.fullscreenElement) document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();
+      else document.exitFullscreen&&document.exitFullscreen();
+    }
+  });
+  document.getElementById('stage').addEventListener('click',e=>{
+    (e.clientX < innerWidth*0.3) ? show(i-1) : show(i+1);
+  });
+  let tx=null;
+  addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+  addEventListener('touchend',e=>{
+    if(tx===null) return; const dx=e.changedTouches[0].clientX-tx;
+    if(Math.abs(dx)>40) show(dx<0?i+1:i-1); tx=null;
+  });
+  addEventListener('resize',fit);
+  setTimeout(()=>help.style.opacity=0,4000);
+  fit();
+  const h=parseInt(location.hash.slice(1),10);
+  show(isNaN(h)?0:h-1);
+})();
+</script>
+
+<script>
+window.__htmldeckPinMotion = function(){
+  if (window.__htmldeckMotionPinned) return true;
+  window.__htmldeckMotionPinned = true;
+  document.documentElement.setAttribute('data-motion','off');
+  var s = document.createElement('style');
+  s.textContent = '*,*::before,*::after{transition:none!important;animation:none!important}' +
+                  '.rise,.pulse,.opening{opacity:1!important;transform:none!important}';
+  (document.head || document.documentElement).appendChild(s);
+  /* **No forced reflow here.** One was written and the seeded-variant suite refused it: GF-6 went
+     from CAUGHT to MISSED, 7 of 7 to 6 of 7, because the pin runs in every probe and reading
+     layout before the fonts settle gives GF-6's comparison a baseline it is supposed to take
+     later. It bought nothing either - the first getBoundingClientRect below forces the same
+     layout - so the reflow was a cost with no purchase (T-261). */
+  return true;
+};
+</script>
+
+<!-- htmldeck:measures-motion htmldeck:pins-locally - this probe declares BOTH, and the pair is
+     the point. DS-140, DS-142 and DS-218 are decided below by reading `animationIterationCount`
+     for `infinite`, and a pin sets `animation:none`, which erases it. Measured under T-209: pinned,
+     the seeded DS-218 variant goes from CAUGHT to MISSED, because the rule loses its subject
+     rather than its verdict. *That variant seeded a stop control shut inside the menu when the
+     reading was taken; it seeds an unreachable menu opener since T-277 reversed the placement
+     clause. The mechanism is unchanged - both variants keep the deck's looping motion, and both
+     lose their subject when the pin erases it.*
+
+     **T-209 then added that the geometry rows were identical both ways on the portfolio deck, so
+     pinning bought nothing. That was true of that deck and is not true generally** - re-derived
+     under T-261 and the correction matters more than the fix it led to. Same measurement, one deck
+     later: on a deck whose `scaleY(0)` entrance has not started, `underFloor` (DS-035) reports three
+     display-size runs at 0 du that pinning empties, and `connectorLabelGap` (DS-117) moves as well.
+     Two geometry rows, in the opposite direction from the motion row. A count of decks that agreed
+     is not evidence about decks that were never measured.
+
+     So the probe is split in TIME rather than by a flag: the motion facts are read first, then
+     `window.__htmldeckPinMotion()` - `render.MOTION_PIN_FN`, injected because of the second
+     declaration above - then every geometry row below. **A row added here belongs below that seam**;
+     one added above it inherits an unsettled page, and nothing in its number will say so. -->
+<script>
+(function(){
+  function tabbables(root){
+    return Array.prototype.filter.call(
+      root.querySelectorAll('a[href],button,input,select,textarea,[tabindex]'),
+      function(el){
+        if (el.disabled || el.closest('[inert]') || el.closest('[hidden]')) return false;
+        var r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0;
+      });
+  }
+  /* Jump to a slide without depending on any one piece of chrome.
+     This used to be `getElementById('dots').children[i].click()`. T-028 deleted the twelve dots
+     under DS-216, and stage 3 then reported NO RESULT - a null dereference that read as an
+     infrastructure failure rather than as "the gate is calling something that no longer exists".
+     Next and previous are controls rather than position encodings, so a chrome redesign does not
+     take them; and walking from the current slide means the helper never assumes where it is. */
+  function goTo(i){
+    var slides = document.querySelectorAll('.stage .slide');
+    var prev = document.getElementById('prev'), next = document.getElementById('next');
+    if (!prev || !next) throw new Error('no prev/next control to drive the deck with');
+    var guard = 0;
+    while (guard++ < slides.length + 2){
+      var cur = document.querySelector('.slide[data-current]');
+      var at = Array.prototype.indexOf.call(slides, cur);
+      if (at === i || at < 0) return;
+      (at < i ? next : prev).click();
+    }
+  }
+  function run(){
+    var out = {};
+    var stage = document.getElementById('stage');
+    var doc = document.getElementById('doc');
+    var slides = stage.querySelectorAll('.slide');
+    var k = parseFloat(getComputedStyle(stage).getPropertyValue('--k')) || 1;
+    out.slideCount = slides.length;
+
+    var all = stage.querySelectorAll('*');
+
+    // **The motion facts come first, and the page is pinned immediately after them** (T-261).
+    // Everything above this point reads a page mid-entrance on purpose; everything below it reads a
+    // settled one. The order is the whole fix: `animation:none` erases `animationIterationCount`,
+    // which is what the three rules here read, and NOT pinning leaves every geometry row below
+    // measuring whatever the entrance was showing. T-209 measured only the first half and left a
+    // comment saying the second cost nothing - true of its deck and of no other (see the header).
+
+    // DS-140/142 - a flow may loop, and the shipped theme's `Current` is the instance every deck
+    // carries. What decides the rows below is whether a looping thing's subject is static content,
+    // which was always the actual test - and until T-214 this code did not implement it. It read
+    // `classList.contains('current')`, so the test was a CLASS NAME: an allow-list of one, correct
+    // only for as long as DS-140 fixed the vocabulary at four. T-187 opened it and re-derived every
+    // rule that reasoned from the closure except this one, and the comment here was rewritten to
+    // claim the re-derivation three lines above the code that had not had it.
+    //
+    // **A motion now declares its own subject** - `--motion-subject:live`, the idiom DS-237 and
+    // DS-141 already use - and this reads it back. `.current` passes by declaring, like anything
+    // else; no class name decides a verdict. The property is registered `inherits:false` in
+    // `shell/components.css`, which is what stops a glow nested inside a live subject inheriting
+    // the exemption. Anything looping that does not declare `live` is continuous motion on static
+    // content, which DS-142 bans outright.
+    //
+    // DS-218 additionally requires a control for whatever does loop (WCAG 2.2.2 is the criterion
+    // behind it; DS-218 is the rule that makes building the control an obligation rather than an
+    // inference).
+    out.infinite = []; out.ambient = [];
+    for (var j=0;j<all.length;j++){
+      var c = getComputedStyle(all[j]);
+      if ((c.animationIterationCount||'').indexOf('infinite') < 0) continue;
+      var row = [c.animationName, (all[j].closest('.slide')||{dataset:{}}).dataset.name || ''];
+      out.infinite.push(row);
+      var subj = (c.getPropertyValue('--motion-subject') || '').trim();
+      if (subj !== 'live') out.ambient.push(row);
+    }
+    // DS-218 asks for a control the reader can REACH while the motion runs. That was read as
+    // `not inside .more-menu` from T-114 until the owner reversed it on 2026-08-29 (T-277):
+    // 2.2.2 asks for reachability, not for zero clicks, so one click inside a menu counts -
+    // PROVIDED the button that opens the menu is itself persistent and keyboard-operable.
+    //
+    // So the walk is from the control outward to whatever conceals it, and then to that thing's
+    // opener. Reading it here rather than inferring it is unchanged: the tail is a static fact
+    // about the built markup, which is why a probe can settle it at all.
+    var motionEl = document.getElementById('motion');
+    out.motionControl = !!motionEl;
+    out.motionPersistent = false;
+    out.motionReach = motionEl ? 'unreached' : 'no control';
+    if (motionEl) {
+      var hider = motionEl.closest('[hidden], [aria-hidden="true"]');
+      if (!hider) {
+        // In the chrome itself. Nothing has to be opened, so there is nothing to qualify.
+        out.motionPersistent = true;
+        out.motionReach = 'in the chrome row';
+      } else {
+        // One step of concealment is what the rule now admits. The opener is whatever declares
+        // itself to control the concealed thing - `aria-controls` rather than a hard-coded
+        // `#moreBtn`, because the rule is about a menu button and not about this deck's ids.
+        var opener = hider.id
+          ? document.querySelector('[aria-controls="' + hider.id + '"]') : null;
+        if (!opener) {
+          out.motionReach = 'concealed by #' + (hider.id || '(unnamed)') + ', which nothing opens';
+        } else if (opener.closest('[hidden], [aria-hidden="true"]')) {
+          // An opener that is itself concealed is not persistent, and it also means the control
+          // is two steps in rather than one.
+          out.motionReach = 'opener is itself concealed';
+        } else if (!opener.getClientRects().length) {
+          out.motionReach = 'opener is not rendered';
+        } else if (opener.disabled || opener.getAttribute('tabindex') === '-1'
+                   || (opener.tagName !== 'BUTTON' && !opener.hasAttribute('tabindex'))) {
+          out.motionReach = 'opener is not keyboard-operable';
+        } else {
+          out.motionPersistent = true;
+          out.motionReach = 'one click inside #' + hider.id + ', opened by a persistent '
+                          + 'keyboard-operable ' + opener.tagName.toLowerCase();
+        }
+      }
+    }
+
+    // DS-140 - `Current` is a dashed flow, and this render says whether it is dashed. It is NOT
+    // DS-143: that rule is about what survives `prefers-reduced-motion`, and this render is taken
+    // in the default state, so a deck dropping the dasharray under reduced motion passes here.
+    // Deciding DS-143 needs a second render under the media feature - a new check, which is T-005's
+    // (T-038).
+    // **Read here rather than after the walk** (T-261): a dasharray a keyframe is animating reverts
+    // to its base value under the pin below, and this row's subject is the default state.
+    var cur = document.querySelector('.current');
+    if (cur) out.currentDasharray = getComputedStyle(cur).strokeDasharray;
+
+    // DS-218 - the control has to STOP each loop, not only be reachable (T-304, adopter record
+    // `07`). The shell stopped its own classes by name, so a loop the deck wrote kept running with
+    // motion off and this rule passed on the control alone. So the probe does what the control
+    // does, sets `data-motion="off"`, and reads every element again. The pin below sets the same
+    // attribute, so nothing is restored.
+    out.unstopped = [];
+    if (out.infinite.length) {
+      document.documentElement.setAttribute('data-motion','off');
+      for (var u=0;u<all.length;u++){
+        var cu = getComputedStyle(all[u]);
+        if ((cu.animationIterationCount||'').indexOf('infinite') < 0 || cu.animationName === 'none') continue;
+        out.unstopped.push([cu.animationName, (all[u].closest('.slide')||{dataset:{}}).dataset.name || '']);
+      }
+    }
+
+    // ---- the seam. Motion facts above, settled geometry below. ----
+    if (!window.__htmldeckPinMotion) throw new Error(
+      'no motion pin to call - `make_probe` did not honour htmldeck:pins-locally (T-261)');
+    window.__htmldeckPinMotion();
+
+    // DS-035 - nothing below 16 design units, anywhere (amended from 18, 2026-08-06).
+    // **Two conditions, not one** (T-261, adopter record `015` item 3). An SVG run is measured
+    // through its screen CTM, so the number reports the transform as much as the type. A run whose
+    // CTM is DEGENERATE - determinant 0 - has no rendered geometry at all: that is not small type,
+    // it is no type, and it comes from markup rather than from a font size. Reported as `0.0 du`
+    // under a row reading *text below 16 design units*, it cost the better part of a session and
+    // pointed at nothing. It is counted and named separately now, and every row carries the raw
+    // `font-size` beside the design units so the two can never be confused again.
+    out.underFloor = []; out.noGeometry = [];
+    for (var i=0;i<all.length;i++){
+      var el = all[i];
+      if (el.children.length || !el.textContent || !el.textContent.trim()) continue;
+      var fs = parseFloat(getComputedStyle(el).fontSize), du = fs, sc = null;
+      if (el.namespaceURI === 'http://www.w3.org/2000/svg'){
+        var m = el.getScreenCTM(); if (!m) continue;
+        sc = Math.sqrt(Math.abs(m.a*m.d - m.b*m.c));
+        du = fs * (sc / k);
+      }
+      var label = el.textContent.replace(/\s+/g,' ').trim().slice(0,32);
+      var slide = (el.closest('.slide')||{dataset:{}}).dataset.name || '';
+      if (sc === 0) out.noGeometry.push([+fs.toFixed(1), label, slide]);
+      else if (du < 15.5) out.underFloor.push([+du.toFixed(1), label, slide,
+                                               +fs.toFixed(1), sc === null ? null : +sc.toFixed(3)]);
+    }
+
+
+    // DS-091 - **one** headline of six words or fewer. DS-085 - the last slide is a close.
+    // The count is measured as well as the length, because the rule's first clause is that the
+    // headline EXISTS: a slide carrying none passed the word bound on an empty set, which is L-36
+    // in the shape T-051 swept the file for and T-053 closed here.
+    out.longHeadlines = []; out.headlineCounts = [];
+    for (var s=0;s<slides.length;s++){
+      var hs = slides[s].querySelectorAll('.headline');
+      if (hs.length !== 1) out.headlineCounts.push([slides[s].dataset.name, hs.length]);
+      var h = hs[0];
+      if (h && h.textContent.trim().split(/\s+/).length > 6)
+        out.longHeadlines.push([slides[s].dataset.name, h.textContent.trim().split(/\s+/).length]);
+    }
+    out.lastSlide = slides[slides.length-1].dataset.name;
+
+    // DS-111 / DS-123 - figures present, and card rows standing in for a diagram
+    out.figures = stage.querySelectorAll('svg.fig').length;
+
+    // ---- T-005 -------------------------------------------------------------------------
+    // DS-080 - a <section> per slide. Counted by TAG, because the probe finds slides by class
+    // and a `div.slide` would satisfy every other measurement here while breaking this rule.
+    out.notSections = [];
+    for (var s=0;s<slides.length;s++)
+      if (slides[s].tagName.toLowerCase() !== 'section')
+        out.notSections.push([slides[s].dataset.name, slides[s].tagName.toLowerCase()]);
+
+    // DS-092 - sentence under 20 words, paragraph 3-4 sentences. Measured on rendered prose, so
+    // a sentence broken across two elements is two runs, which is what a reader sees.
+    // A terminator only ends a sentence when whitespace or the end follows it. **A decimal point
+    // is not a full stop**, and splitting on the bare character cut `$5.6M` in half: a 28-word
+    // sentence read as three short ones and the variant suite caught DS-092 missing its own seed.
+    // Same rule the DS-202 bottom-line check already uses, and now the same expression.
+    function sentences(t){
+      var s = t.replace(/\s+/g,' ').trim();
+      if (!s) return [];
+      return s.split(/(?<=[.!?])\s+/).filter(function(x){ return x.trim().length > 1; });
+    }
+    out.longSentences = []; out.longParagraphs = [];
+    var proseRuns = stage.querySelectorAll('.slide p, .slide li, .slide td');
+    for (var p=0;p<proseRuns.length;p++){
+      var el = proseRuns[p];
+      if (el.querySelector('p,li,td')) continue;
+      var txt = (el.textContent||'').replace(/\s+/g,' ').trim();
+      if (!txt) continue;
+      // **A term's bubble is not part of the sentence it sits in** (T-309). It sits mid-sentence in
+      // the markup, so read whole the definition lengthens the sentence around it and adds to the
+      // paragraph. Both halves read the run without its bubbles, and each definition is held to the
+      // twenty-word cap as sentences of its own.
+      var bubRun = el, bubDefs = [], bubs = el.querySelectorAll('.term-bub');
+      if (bubs.length){
+        bubRun = el.cloneNode(true);
+        var bubGone = bubRun.querySelectorAll('.term-bub');
+        for (var bgI=0;bgI<bubGone.length;bgI++) bubGone[bgI].parentNode.removeChild(bubGone[bgI]);
+        for (var bdI=0;bdI<bubs.length;bdI++) bubDefs = bubDefs.concat(sentences(bubs[bdI].textContent||''));
+        txt = (bubRun.textContent||'').replace(/\s+/g,' ').trim();
+      }
+      var ss = sentences(txt);
+      // **The paragraph half reads PROSE, and a sources box is a list of pointers** (T-262). The
+      // provenance mark is authored as a `<p>` (COMPONENT-CONTRACT §`.provenance`) with the box
+      // inside it, so a deck whose house style ends each source with a full stop had six sources
+      // counted as six sentences and failed for the length of its prose - a ceiling of about
+      // three sources nobody decided on, invisible until it fired (adopter report 012). The box
+      // is subtracted from the paragraph rather than the whole mark skipped, because a verification
+      // line beside the box IS prose and stays under the cap. The twenty-word SENTENCE cap below
+      // still reads the whole run, source items included: a source description past twenty words
+      // is a real defect, and that half of the rule was never the complaint.
+      var paraSs = ss;
+      if (bubRun.querySelector('.sources-box')){
+        var bare = bubRun.cloneNode(true), boxes = bare.querySelectorAll('.sources-box');
+        for (var b=0;b<boxes.length;b++) boxes[b].parentNode.removeChild(boxes[b]);
+        paraSs = sentences((bare.textContent||'').replace(/\s+/g,' ').trim());
+      }
+      ss = ss.concat(bubDefs);
+      if (el.tagName.toLowerCase() === 'p' && paraSs.length > 4)
+        out.longParagraphs.push([(el.closest('.slide')||{dataset:{}}).dataset.name, paraSs.length]);
+      for (var q=0;q<ss.length;q++){
+        var w = ss[q].trim().split(/\s+/).filter(Boolean).length;
+        if (w > 20) out.longSentences.push(
+          [(el.closest('.slide')||{dataset:{}}).dataset.name, w, ss[q].trim().slice(0,48)]);
+      }
+    }
+
+    // DS-101 / DS-209 - emphasis. Counted as rendered weight rather than as tag, since a class
+    // can bold anything and `<b>` can be reset. Recorded per slide, and separately for the runs
+    // OUTSIDE the deliverable, which is the distinction DS-209 turns on.
+    out.boldRuns = []; out.emphasisOutsideBottomLine = [];
+    for (var s=0;s<slides.length;s++){
+      var nm = slides[s].dataset.name, n = 0, outside = [];
+      var runs = slides[s].querySelectorAll('p,h1,h2,h3,h4,li,td,span,b,strong,text,div');
+      for (var r=0;r<runs.length;r++){
+        var el = runs[r];
+        if (el.children.length || !(el.textContent||'').trim()) continue;
+        if (el.closest('.disc-panel') || el.closest('.eyebrow')) continue;
+        var wgt = parseInt(getComputedStyle(el).fontWeight, 10) || 400;
+        if (wgt < 600) continue;
+        n++;
+        if (!el.closest('.bottom-line') && !el.closest('.headline'))
+          outside.push((el.textContent||'').trim().slice(0,28));
+      }
+      out.boldRuns.push([nm, n]);
+      if (outside.length) out.emphasisOutsideBottomLine.push([nm, outside.length, outside[0]]);
+    }
+
+    // DS-113 - the sprite carries ONLY the icons used. Read after start-up, because the printed
+    // contents page builds its own `<use>` set from the manifest and a source scan sees none of
+    // them - four of this deck's ten symbols are referenced only from there.
+    out.unusedSymbols = [];
+    var used = {};
+    var uses = document.querySelectorAll('use');
+    for (var u=0;u<uses.length;u++){
+      var href = uses[u].getAttribute('href') || uses[u].getAttribute('xlink:href') || '';
+      if (href.charAt(0) === '#') used[href.slice(1)] = 1;
+    }
+    var syms = document.querySelectorAll('symbol[id]');
+    for (var y=0;y<syms.length;y++)
+      if (!used[syms[y].id]) out.unusedSymbols.push(syms[y].id);
+    out.symbolCount = syms.length;
+
+    // DS-117 - connectors are labelled, always. Distance from the connector's own midpoint to
+    // the nearest text in the same figure, in design units, so the number is comparable across
+    // figures drawn at different viewBox scales.
+    out.connectorLabelGap = [];
+    var figs = stage.querySelectorAll('svg.fig');
+    for (var f=0;f<figs.length;f++){
+      var conns = figs[f].querySelectorAll('[marker-end]');
+      var labels = figs[f].querySelectorAll('text');
+      for (var c=0;c<conns.length;c++){
+        var cr = conns[c].getBoundingClientRect();
+        var cx = cr.left + cr.width/2, cy = cr.top + cr.height/2, best = 1e9;
+        for (var l=0;l<labels.length;l++){
+          var lr = labels[l].getBoundingClientRect();
+          var dx = (lr.left + lr.width/2) - cx, dy = (lr.top + lr.height/2) - cy;
+          best = Math.min(best, Math.sqrt(dx*dx + dy*dy) / k);
+        }
+        out.connectorLabelGap.push([+best.toFixed(0),
+          (conns[c].closest('.slide')||{dataset:{}}).dataset.name || '']);
+      }
+    }
+
+    // DS-219 - never set text on a data mark. A text run whose nearest painted background is an
+    // SVG shape rather than the page is sitting on a mark; `paintedBehind` below already does
+    // exactly this geometry for DS-215, so the two share one definition of "behind".
+    // (measured further down, where paintedBehind is defined)
+
+    // DS-135 - the page title and the nav-bar name for that page must match.
+    var brand = document.querySelector('.chrome .deck, .chrome .brand, .chrome h1, .ruler-label');
+    out.chromeName = brand ? (brand.textContent||'').trim() : null;
+    out.docTitle = document.title;
+
+    // DS-164 - a visible affordance with a REAL LABEL; a bare chevron does not qualify.
+    out.unlabelledDiscControls = [];
+    var dbtns = stage.querySelectorAll('.disc-btn');
+    for (var d=0;d<dbtns.length;d++){
+      var words = (dbtns[d].textContent||'').replace(/\s+/g,' ').trim();
+      if (words.replace(/[^A-Za-z0-9]/g,'').length < 3)
+        out.unlabelledDiscControls.push([(dbtns[d].closest('.slide')||{dataset:{}}).dataset.name,
+                                         words.slice(0,20)]);
+    }
+    out.discControls = dbtns.length;
+
+    // DS-026 - semantic roles ship WITH A VISIBLE LEGEND. Only slides that actually use a role
+    // colour owe one, so the subject is found before it is judged.
+    out.rolesWithoutLegend = []; out.slidesUsingRoles = 0;
+    function cls(el){
+      var c = el.className;
+      return (c && c.baseVal !== undefined) ? c.baseVal : (c || '');
+    }
+    for (var s=0;s<slides.length;s++){
+      var usesRole = false;
+      var kids = slides[s].querySelectorAll('*');
+      for (var r=0;r<kids.length && !usesRole;r++)
+        usesRole = /(^|[\s-])(pos|neg|caution)($|[\s-])/.test(cls(kids[r]));
+      if (!usesRole) continue;
+      out.slidesUsingRoles++;
+      if (!slides[s].querySelector('.legend, .sm-legend'))
+        out.rolesWithoutLegend.push(slides[s].dataset.name);
+    }
+
+    // DS-043 - no box nested in a box with its own text. A "box" is what a reader sees as one:
+    // a painted background or a real border. Nesting alone is not the defect - the outer box
+    // carrying its own text is, because that is when the two read as one thing and are two.
+    function isBox(el){
+      var st = getComputedStyle(el);
+      if (st.backgroundColor && st.backgroundColor !== 'rgba(0, 0, 0, 0)'){
+        var pr = el.parentElement ? getComputedStyle(el.parentElement).backgroundColor : '';
+        if (st.backgroundColor !== pr) return true;
+      }
+      return parseFloat(st.borderTopWidth) > 0.4 || parseFloat(st.borderLeftWidth) > 0.4;
+    }
+    function ownText(el){
+      for (var i=0;i<el.childNodes.length;i++)
+        if (el.childNodes[i].nodeType === 3 && el.childNodes[i].nodeValue.trim()) return true;
+      return false;
+    }
+    out.nestedTextBoxes = [];
+    var boxy = stage.querySelectorAll('.slide *');
+    for (var b=0;b<boxy.length;b++){
+      var el = boxy[b];
+      if (el.ownerSVGElement || !isBox(el)) continue;
+      var up = el.parentElement;
+      while (up && up !== stage){
+        if (!up.ownerSVGElement && isBox(up) && ownText(up)){
+          out.nestedTextBoxes.push([(el.closest('.slide')||{dataset:{}}).dataset.name,
+            (up.className||'') + ' > ' + (el.className||'')]);
+          break;
+        }
+        up = up.parentElement;
+      }
+    }
+
+    // ---- DS-202/203/205 - the deliverable. T-027 wrote these rules and labelled them auto and
+    // render; nothing enforced them until T-028, which is how a deck with a bottom line on none
+    // of its twelve slides passed a 43-check gate. L-36: a rule with no coverage is a claim about
+    // the instrument, not about the deck.
+    out.noBottomLine = [];      // DS-202 - present at all
+    out.multiSentence = [];     // DS-202 - one sentence, not a paragraph
+    out.bottomLineHidden = [];  // DS-205 - never behind a disclosure
+    out.outranked = [];         // DS-203 - second only to the headline
+    for (var s=0;s<slides.length;s++){
+      var sl = slides[s], nm = sl.dataset.name;
+      var bl = sl.querySelector('.bottom-line');
+      if (!bl || !bl.textContent.trim()){ out.noBottomLine.push(nm); continue; }
+      var txt = bl.textContent.trim().replace(/\s+/g,' ');
+      // terminal punctuation followed by space-or-end, so $4.1M and 1.5M are not sentence ends
+      var ends = txt.match(/[.!?](\s|$)/g) || [];
+      if (ends.length !== 1) out.multiSentence.push([nm, ends.length, txt.slice(0,60)]);
+      if (bl.closest('.disc-panel')) out.bottomLineHidden.push(nm);
+
+      // DS-203 is a claim about RANK, so it needs every competing prose run, measured as rendered.
+      // Prose only: a stat figure ('11') and a chart label ('Bus') are marks, not sentences, and
+      // a word-count floor is what separates them without naming every class by hand.
+      var blSize = parseFloat(getComputedStyle(bl.querySelector('b') || bl).fontSize);
+      var runs = sl.querySelectorAll('p,h3,h4,li,td,text,div');
+      for (var r=0;r<runs.length;r++){
+        var el = runs[r];
+        if (el.closest('.disc-panel') || el.closest('.bottom-line') || el.closest('.headline')) continue;
+        if (el.querySelector('p,h3,h4,li,td,text,div')) continue;   // leaf runs only, no wrappers
+        var words = (el.textContent || '').trim().split(/\s+/).filter(Boolean);
+        if (words.length < 4) continue;
+        var fs = parseFloat(getComputedStyle(el).fontSize);
+        if (el.namespaceURI === 'http://www.w3.org/2000/svg'){
+          var m = el.getScreenCTM(), sc = m ? Math.sqrt(Math.abs(m.a*m.d - m.b*m.c)) : k;
+          fs = fs * (sc / k);
+        }
+        if (fs >= blSize)
+          out.outranked.push([nm, +fs.toFixed(1), +blSize.toFixed(1), words.slice(0,6).join(' ')]);
+      }
+    }
+
+    // ---- DS-216/217 - one encoding of position, and a chrome budget
+    var chrome = document.querySelector('.chrome');
+    out.chromeItems = chrome ? tabbables(chrome).length : 0;
+    // buttons, plus labelled items that are not merely wrappers around one - counting `li` and
+    // `button` separately scored every ribbon stage twice and reported 24 for an 11-item chrome.
+    // DS-217 as amended by T-035: a REGULAR REPEATING SCALE counts as one item rather than n,
+    // because the budget counts items to bound how noisy the frame reads and a scale is perceived
+    // as one object. The claim is verified, never trusted - otherwise `data-scale` is a loophole
+    // any evenly spaced row of controls could use to escape the budget entirely.
+    // The owner's definition, 2026-08-08: uniform mark, uniform pitch, no per-item label at rest.
+    // Two mark SIZES are allowed, because major and minor graduations are what makes a ruler a
+    // ruler - but a labelled item disqualifies it outright.
+    //
+    // **Uniform pitch is read two ways and either satisfies it** (T-263). Two mark sizes produce
+    // three centre-to-centre distances - minor/minor, minor/major, major/major - so a test that
+    // counted centre distances and allowed two refused any ruler whose two major marks ever sat
+    // side by side. On this deck's ruler that is a stage holding one slide: nothing an author can
+    // edit, and past the dense threshold the whole tick array then counted as n against a budget
+    // of twelve, with no route back (adopter report 002). What a scale claims is a REPEATING UNIT,
+    // and there are two lattices that are one: evenly spaced centres - the classic ruler, whose
+    // marks differ in weight rather than in cell - or evenly spaced EDGES, which is this deck's
+    // dense ruler, where the cell is the hit target and the cells pack flush. Two gap values
+    // explained by neither is not a scale, and the old test admitted exactly that.
+    function regularScale(el){
+      var kids = Array.prototype.slice.call(el.children);
+      if (kids.length < 3) return 'fewer than three marks';
+      var widths = [], centres = [];
+      for (var s=0;s<kids.length;s++){
+        if ((kids[s].textContent || '').trim()) return 'a mark carries a label at rest';
+        var r = kids[s].getBoundingClientRect();
+        widths.push(r.width);
+        centres.push(r.left + r.width / 2);
+      }
+      // Sub-pixel layout rounding is not a difference a reader can see, so values are clustered
+      // with a tolerance rather than rounded into fixed buckets. Half a design unit: under the
+      // 4 du mark floor DS-217 states, and four orders of magnitude above the rounding measured
+      // across 43 ticks, which was 1e-4 CSS px and never reached the old half-pixel bucket.
+      var tol = k / 2;
+      // Single linkage would let a slow drift across forty marks pass as one cluster, so each
+      // value is compared with its cluster's FIRST, which bounds every cluster's spread by `tol`.
+      function clusters(a){
+        var v = a.slice().sort(function(x,y){ return x - y; }), n = 1, base = v[0];
+        for (var t=1;t<v.length;t++) if (v[t] - base > tol){ n++; base = v[t]; }
+        return n;
+      }
+      var gaps = [], edges = [];
+      for (var g=1;g<centres.length;g++){
+        gaps.push(centres[g] - centres[g-1]);
+        edges.push((centres[g] - centres[g-1]) - (widths[g] + widths[g-1]) / 2);
+      }
+      if (clusters(widths) > 2) return 'more than two mark sizes';
+      if (clusters(gaps) > 1 && clusters(edges) > 1)
+        return 'neither the centres nor the edges are evenly spaced';
+      return null;
+    }
+    out.chromeLabelled = 0;
+    out.scaleVerdict = null;
+    if (chrome){
+      var scaleEl = chrome.querySelector('[data-scale]');
+      var scaleWhy = scaleEl ? regularScale(scaleEl) : null;
+      var scaleOk = !!scaleEl && scaleWhy === null;
+      if (scaleEl) out.scaleVerdict = scaleOk
+        ? 'regular scale, counted as 1'
+        : 'claims data-scale but is not regular (' + scaleWhy + ') - counted as n';
+      var items = chrome.querySelectorAll('button,[aria-label]');
+      for (var q=0;q<items.length;q++){
+        if (items[q].querySelector('button')) continue;   // a wrapper, not an item
+        if (scaleEl && scaleOk && scaleEl.contains(items[q])) continue;   // counted once, below
+        out.chromeLabelled++;
+      }
+      if (scaleEl && scaleOk) out.chromeLabelled++;
+    }
+    var chromeRect = chrome ? chrome.getBoundingClientRect() : null;
+    var progRect = document.querySelector('.progress');
+    progRect = progRect ? progRect.getBoundingClientRect() : null;
+    out.chromeHeightDu = chromeRect ? +((chromeRect.height +
+      (progRect ? progRect.height : 0)) / k).toFixed(1) : 0;
+    // the encodings of position that exist, by the marker each one draws
+    out.positionEncodings = [];
+    if (document.querySelector('.ruler-ticks li')) out.positionEncodings.push('ruler');
+    if (document.querySelector('.ribbon li'))    out.positionEncodings.push('stage ribbon');
+    if (document.querySelector('.dots button'))  out.positionEncodings.push('per-slide dots');
+    if (document.querySelector('.progress'))     out.positionEncodings.push('progress bar');
+    if (document.querySelector('.count'))        out.positionEncodings.push('slide counter');
+
+    // DS-132 - off-screen slides leave the tab order. DS-130 - the current one stays in it.
+    var t = tabbables(document);
+    out.tabbables = t.length;
+    out.tabbablesOffscreen = t.filter(function(el){
+      var sl = el.closest('.slide'); return sl && !sl.hasAttribute('data-current'); }).length;
+    // DS-130 is measured further down, on a slide that HAS a disclosure control. Taken here it
+    // landed on slide 1, which has none, so it reported `null` and the verdict passed on nothing
+    // measured - L-36's failure inside the instrument rather than in the deck (T-038).
+
+    // DS-168 / 2.5.8 - every target at least 24 CSS px. The MINIMUM is reported as well as the
+    // count, because a threshold comparison alone tells a reader whether the deck passes and not
+    // by how much - and `examples/README.md` quoted a smallest-target figure that no command here
+    // printed, so it could only ever be re-measured by hand (T-044).
+    out.smallTargets = t.filter(function(el){
+      var r = el.getBoundingClientRect(); return r.width < 24 || r.height < 24; }).length;
+    out.smallestTarget = t.length ? Math.round(Math.min.apply(null, t.map(function(el){
+      var r = el.getBoundingClientRect(); return Math.min(r.width, r.height); })) * 10) / 10 : null;
+
+    // DS-227 - every panel closed at load. DS-228 - at most one open at a time, which is the
+    // precedence rule DS-137 requires and does not itself supply. DS-138 - the open one drops below
+    // its control. This comment read `DS-160/161 - closed by default` until T-038: DS-161 is the
+    // judgement about whether the slide's point survives closure, DS-160 is "two tiers, never
+    // three", and neither is what these three lines measure. Both rules the probe used to name are
+    // `judge`, so the ruleset says no check should be deciding them at all.
+    // A term's bubble is a panel for this rule too (T-309): shut at load, opened by the reader.
+    out.panelsOpenInitially = document.querySelectorAll(
+      '.stage .disc-panel:not([hidden]), .stage .term-bub:not([hidden])').length;
+    // DS-160 - two tiers, never three. A third tier is a disclosure control or panel living
+    // INSIDE a panel, which is the only shape slide -> detail -> further detail can take.
+    out.thirdTier = document.querySelectorAll(
+      '.stage .disc-panel .disc-panel, .stage .disc-panel .disc-btn').length;
+    out.panelCount = document.querySelectorAll('.stage .disc-panel').length;
+    var btns = document.querySelectorAll('.stage .disc-btn');
+    if (btns.length){
+      btns[0].click();
+      goTo(4);
+      var b2 = document.querySelector('.slide[data-current] .disc-btn');
+      if (b2) out.currentDiscReachable = tabbables(document).indexOf(b2) >= 0;   // DS-130
+      if (b2) b2.click();
+      out.panelsOpenAfterTwo = document.querySelectorAll('.stage .disc-panel:not([hidden])').length;
+      var p = document.querySelector('.slide[data-current] .disc-panel:not([hidden])');
+      if (p) out.panelBelowControl =
+        p.getBoundingClientRect().top >= p.parentNode.querySelector('.disc-btn').getBoundingClientRect().bottom - 1;
+      // Dispatched on BODY, the target a real key press has. Until T-310 the deck's handler
+      // called `e.target.matches` unguarded and `document` has no `matches`, so an event
+      // dispatched on the document threw inside the listener - found here by DS-166 reporting
+      // that an arrow did not advance. A deck built before that shell still does it.
+      document.body.dispatchEvent(new KeyboardEvent('keydown', {key:'Escape', bubbles:true}));
+
+      // DS-166 - disclosure state is never required to advance, and the two do not interact.
+      // Both halves are observed: an arrow with everything closed must move the deck, and the
+      // disclosure toggle must not. Driven through the keyboard rather than the buttons, because
+      // the rule is written about keys.
+      function at(){
+        var cur = document.querySelector('.slide[data-current]');
+        return Array.prototype.indexOf.call(slides, cur);
+      }
+      var before = at();
+      document.body.dispatchEvent(new KeyboardEvent('keydown', {key:'ArrowRight', bubbles:true}));
+      out.arrowAdvancesClosed = at() === before + 1;
+      var afterArrow = at();
+      document.body.dispatchEvent(new KeyboardEvent('keydown', {key:'d', bubbles:true}));
+      out.toggleDoesNotAdvance = at() === afterArrow;
+      // Dispatched on BODY, the target a real key press has. Until T-310 the deck's handler
+      // called `e.target.matches` unguarded and `document` has no `matches`, so an event
+      // dispatched on the document threw inside the listener - found here by DS-166 reporting
+      // that an arrow did not advance. A deck built before that shell still does it.
+      document.body.dispatchEvent(new KeyboardEvent('keydown', {key:'Escape', bubbles:true}));
+
+      // DS-146 - charts draw in ONCE, never again on the way back. The deck marks a slide played
+      // and the mark is what must survive the round trip; an animation that re-ran would have
+      // needed the mark cleared.
+      var playedAt = at();
+      var wasPlayed = slides[playedAt].hasAttribute('data-played');
+      goTo(playedAt > 0 ? playedAt - 1 : playedAt + 1);
+      goTo(playedAt);
+      out.playedSurvivesReturn = wasPlayed && slides[playedAt].hasAttribute('data-played');
+    }
+
+    // DS-135 - the page title and the nav-bar name for that page must match. Read AFTER a
+    // navigation, because on slide one the deck's own title collapses to the deck name and the
+    // check would be true of any title at all.
+    //
+    // **Hoisted out of `if (btns.length)` by T-066, and that placement was the whole defect.** It
+    // sat in the disclosure block only because the navigation it needs happened to be there, so a
+    // deck with no disclosure control never had the key measured and DS-135 reported `False` - for
+    // want of a subject every deck has. The navigation is made here instead. What remains
+    // conditional is real and much narrower: a deck of one slide has nowhere to navigate to, so
+    // there is no second title to compare and the rule is undecided rather than failed.
+    if (slides.length > 1){
+      goTo(1);
+      var cur135 = document.querySelector('.slide[data-current]');
+      if (cur135){
+        out.titleCarriesSlide = document.title.indexOf(cur135.dataset.name) >= 0;
+        out.titleSample = [document.title, cur135.dataset.name];
+      }
+    }
+
+    // DS-070..076 - the reflow view
+    if (doc){
+      goTo(6);
+      // DS-076 is "position preserved in BOTH directions", so the verdict needs the slide we left
+      // as well as the one we came back to. Without it the check asserted only that some slide was
+      // current afterwards, which every deck satisfies - it named DS-076 and tested nothing (T-038).
+      out.leftFrom = (document.querySelector('.slide[data-current]') || {dataset:{}}).dataset.name;
+      document.getElementById('toDoc').click();
+      out.docOn = doc.hasAttribute('data-on');
+      out.docSections = doc.querySelectorAll('#docBody > section').length;
+      var panels = doc.querySelectorAll('.disc-panel');
+      out.docPanelsOpen = doc.querySelectorAll('.disc-panel:not([hidden])').length;
+      out.docPanelsTotal = panels.length;
+      // DS-073 - all content travels, tier two included. Compare text, not element counts.
+      function norm(s){ return s.replace(/\s+/g,' ').trim(); }
+      out.docShorterThanSlide = [];
+      var secs = doc.querySelectorAll('#docBody > section');
+      for (var q=0;q<slides.length && q<secs.length;q++){
+        var a = norm(slides[q].textContent), b = norm(secs[q].textContent);
+        if (b.length < a.length - 2) out.docShorterThanSlide.push([slides[q].dataset.name, a.length, b.length]);
+      }
+      // DS-075 / 1.4.10 - no two-dimensional scrolling at 320 CSS px
+      var prev = doc.style.width;
+      doc.style.width = '320px';
+      doc.getBoundingClientRect();
+      out.at320ScrollWidth = doc.scrollWidth;
+      // **The elements, not just how many** (T-193). This kept `.length` and threw the elements
+      // away inside the probe, so the verdict row could not name the wide one however it was
+      // worded - and DS-075 is the rule an author is most likely to hit and least able to act on.
+      // **And it scans what the number measures** (T-269, adopter report `003`). `scrollWidth` is
+      // read off `#doc`; the count used to be taken over `#docBody *`, so an element between the
+      // two - a provenance row is the one that bit - failed the rule while the row read
+      // `overflowing: 0`, and `_widest` printed nothing beside it. A count over a smaller subtree
+      // than the measurement can contradict it, which is worse than not counting at all.
+      var wide = Array.prototype.filter.call(doc.querySelectorAll('*'),
+        function(el){ return el.getBoundingClientRect().width > 321; })
+        .map(function(el){
+          var cls = (typeof el.className === 'string' && el.className.trim())
+            ? '.' + el.className.trim().split(/\s+/).join('.') : '';
+          return { sel: el.tagName.toLowerCase() + cls,
+                   w: Math.round(el.getBoundingClientRect().width) };
+        })
+        .sort(function(a, b){ return b.w - a.w; });
+      out.at320Overflowing = wide.length;
+      out.at320Widest = wide.slice(0, 3);
+      doc.style.width = prev;
+      out.switchVisibleInDoc = document.getElementById('toStage').getBoundingClientRect().width > 0;
+      document.getElementById('toStage').click();
+      out.backOnSlide = document.querySelector('.slide[data-current]').dataset.name;
+    }
+
+    // DS-214/215 - the colour that RENDERS, not the colour the palette intended. A palette audit
+    // compares pairs an author nominates; it cannot see a pair nobody thought to nominate.
+    function lum(c){
+      var m = (c||'').match(/\d+(\.\d+)?/g); if (!m || m.length < 3) return null;
+      var f = [m[0],m[1],m[2]].map(function(v){ v = v/255;
+        return v <= 0.04045 ? v/12.92 : Math.pow((v+0.055)/1.055, 2.4); });
+      return 0.2126*f[0] + 0.7152*f[1] + 0.0722*f[2];
+    }
+    function contrastOf(a,b){
+      var x = lum(a), y = lum(b); if (x === null || y === null) return null;
+      return (Math.max(x,y)+0.05) / (Math.min(x,y)+0.05);
+    }
+    function paintedBehind(el){
+      if (el.ownerSVGElement){
+        var r = el.getBoundingClientRect();
+        var cx = r.left + r.width/2, cy = r.top + r.height/2, found = null;
+        var shapes = el.ownerSVGElement.querySelectorAll('rect,circle,path,polygon,ellipse');
+        for (var i=0;i<shapes.length;i++){
+          var sr = shapes[i].getBoundingClientRect();
+          if (sr.width < 2 || sr.height < 2) continue;
+          if (cx >= sr.left && cx <= sr.right && cy >= sr.top && cy <= sr.bottom){
+            var f = getComputedStyle(shapes[i]).fill;
+            if (f && f !== 'none' && f !== 'rgba(0, 0, 0, 0)') found = f;
+          }
+        }
+        if (found) return found;
+      }
+      var n = el.nodeType === 1 ? el : el.parentElement;
+      while (n && n !== document.documentElement){
+        var bg = getComputedStyle(n).backgroundColor;
+        if (bg && bg !== 'rgba(0, 0, 0, 0)') return bg;
+        n = n.parentElement;
+      }
+      return getComputedStyle(document.body).backgroundColor;
+    }
+    // DS-219 as amended 2026-08-09 - a label may sit on a mark, and then the mark owes TWO
+    // numbers: itself against the ground at 3:1 (1.4.11) and the label against it at 4.5:1
+    // (1.4.3). The old blanket ban was wider than its own reason, which is about NEUTRALS - and
+    // the amended rule is stricter in one direction the ban never looked at, because it also
+    // catches a mark too PALE to clear the ground under a label that reads perfectly well.
+    out.textOnDataMark = []; out.markPairsFailing = []; out.markPairsUnmeasurable = [];
+    // **The ground is what a reader sees under the mark, composited** (T-256). The walk this
+    // replaces started at the `<svg>` and read CSS backgrounds only, so a mark resting on a painted
+    // panel INSIDE the figure was measured against the page instead. A card on a panel is not a
+    // rare shape, and an adopter's deck failed **40 of 46** labels on it with no edit able to move
+    // the verdict: the panel is the contrast the reader uses, and a rule that cannot see it asks
+    // for a difference the design deliberately does not have at that level (report 019).
+    //
+    // Three things this does that the old walk did not:
+    //   - **reads the figure's own shapes**, taking the ones painted BEFORE the mark - paint order,
+    //     so those are the ones behind it - nearest first;
+    //   - **composites alpha** rather than reading three channels and stopping, so a layer that
+    //     does not cover is not treated as a ground;
+    //   - **says when there is no ground to read** - a gradient or a pattern fill has no single
+    //     colour, and `null` here is reported as unmeasurable rather than as a failure, which are
+    //     different findings and read differently.
+    function rgba(c){
+      var m = (c||'').match(/-?\d+(\.\d+)?/g);
+      if (!m || m.length < 3) return null;
+      return [+m[0], +m[1], +m[2], m.length > 3 ? +m[3] : 1];
+    }
+    function over(top, bottom){
+      var a = top[3];
+      return [top[0]*a + bottom[0]*(1-a), top[1]*a + bottom[1]*(1-a),
+              top[2]*a + bottom[2]*(1-a), 1];
+    }
+    function groundOf(el, stopAt){
+      var layers = [], svg = el.ownerSVGElement;
+      if (svg){
+        var r = el.getBoundingClientRect();
+        var cx = r.left + r.width/2, cy = r.top + r.height/2, behind = [];
+        var shapes = svg.querySelectorAll('rect,circle,ellipse,polygon,path');
+        for (var i=0;i<shapes.length;i++){
+          // 4 is DOCUMENT_POSITION_FOLLOWING: keep a shape only where the mark comes AFTER it.
+          if (stopAt && (shapes[i] === stopAt ||
+                         !(shapes[i].compareDocumentPosition(stopAt) & 4))) continue;
+          var sr = shapes[i].getBoundingClientRect();
+          if (sr.width < 2 || sr.height < 2) continue;
+          if (!(cx >= sr.left && cx <= sr.right && cy >= sr.top && cy <= sr.bottom)) continue;
+          var f = getComputedStyle(shapes[i]).fill;
+          if (!f || f === 'none' || f === 'rgba(0, 0, 0, 0)') continue;
+          var c = rgba(f);
+          if (c !== null && c[3] > 0) behind.push(c);
+        }
+        for (var b=behind.length-1;b>=0;b--) layers.push(behind[b]);   // nearest first
+      }
+      var n = svg || (el.nodeType === 1 ? el : el.parentElement);
+      while (n && n !== document.documentElement){
+        var c2 = rgba(getComputedStyle(n).backgroundColor);
+        if (c2 && c2[3] > 0) layers.push(c2);
+        n = n.parentElement;
+      }
+      var body = rgba(getComputedStyle(document.body).backgroundColor);
+      if (body && body[3] > 0) layers.push(body);
+      var k = -1;
+      for (var q=0;q<layers.length;q++) if (layers[q][3] >= 0.999){ k = q; break; }
+      if (k < 0) return null;          // nothing under it covers: there is no ground to measure
+      var acc = layers[k];
+      for (var j=k-1;j>=0;j--) acc = over(layers[j], acc);
+      return 'rgb(' + acc[0] + ', ' + acc[1] + ', ' + acc[2] + ')';
+    }
+    var figs2 = stage.querySelectorAll('svg.fig');
+    for (var f2=0; f2<figs2.length; f2++){
+      var ftexts = figs2[f2].querySelectorAll('text');
+      for (var t3=0; t3<ftexts.length; t3++){
+        var te = ftexts[t3];
+        if (!(te.textContent||'').trim()) continue;
+        var r3 = te.getBoundingClientRect();
+        var cx3 = r3.left + r3.width/2, cy3 = r3.top + r3.height/2;
+        var on = null, onFill = null, onEl = null;
+        var shapes3 = figs2[f2].querySelectorAll('rect,circle,ellipse,polygon');
+        for (var s3=0; s3<shapes3.length; s3++){
+          var sr3 = shapes3[s3].getBoundingClientRect();
+          if (sr3.width < 4 || sr3.height < 4) continue;
+          var fill3 = getComputedStyle(shapes3[s3]).fill;
+          if (!fill3 || fill3 === 'none' || fill3 === 'rgba(0, 0, 0, 0)') continue;
+          if (cx3 >= sr3.left && cx3 <= sr3.right && cy3 >= sr3.top && cy3 <= sr3.bottom){
+            on = shapes3[s3].getAttribute('class') || shapes3[s3].tagName;
+            onFill = fill3;
+            onEl = shapes3[s3];         // the element, so its own ground can exclude it (T-256)
+          }
+        }
+        if (!on) continue;
+        var name3 = (te.closest('.slide')||{dataset:{}}).dataset.name;
+        var label3 = (te.textContent||'').trim().slice(0,20);
+        var onText = contrastOf(getComputedStyle(te).fill, onFill);
+        var ground3 = groundOf(te, onEl);
+        var onGround = ground3 === null ? null : contrastOf(onFill, ground3);
+        var row3 = [name3, label3, on,
+                    onText === null ? null : +onText.toFixed(2),
+                    onGround === null ? null : +onGround.toFixed(2)];
+        out.textOnDataMark.push(row3);
+        // **Unmeasurable and failing are different findings** (T-256). A mark filled with a
+        // gradient, or one with nothing opaque under it, has no number to compare - and reporting
+        // that as a failure told an author to fix a contrast that was never measured.
+        if (onText === null || onGround === null) out.markPairsUnmeasurable.push(row3);
+        else if (onText < 4.5 || onGround < 3) out.markPairsFailing.push(row3);
+      }
+    }
+
+    out.renderedLowContrast = [];
+    out.deadFillAttributes = [];
+    for (var sl=0; sl<slides.length; sl++){
+      var texts = slides[sl].querySelectorAll('text, p, h2, h3, h4, span, li');
+      for (var t2=0; t2<texts.length; t2++){
+        var el2 = texts[t2];
+        if (el2.children.length || !(el2.textContent||'').trim()) continue;
+        var cs2 = getComputedStyle(el2);
+        var fg = el2.ownerSVGElement ? cs2.fill : cs2.color;
+        var r2 = contrastOf(fg, paintedBehind(el2));
+        if (r2 !== null && r2 < 4.5)
+          out.renderedLowContrast.push([slides[sl].dataset.name,
+            el2.textContent.trim().slice(0,24), fg, paintedBehind(el2), +r2.toFixed(2)]);
+        // a fill= that the computed style disagrees with is dead markup (DS-214)
+        var attr = el2.getAttribute && el2.getAttribute('fill');
+        if (attr && el2.ownerSVGElement){
+          var probe = document.createElement('span');
+          if (attr.indexOf('var(') === 0){
+            probe.style.color = attr; document.body.appendChild(probe);
+            var want = getComputedStyle(probe).color; document.body.removeChild(probe);
+            if (want && want !== cs2.fill)
+              out.deadFillAttributes.push([slides[sl].dataset.name,
+                el2.textContent.trim().slice(0,24), attr, cs2.fill]);
+          }
+        }
+      }
+    }
+
+    out.vw = window.innerWidth;
+    document.title = 'RESULT' + JSON.stringify(out) + 'ENDRESULT';
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ setTimeout(run,250); });
+  else window.addEventListener('load', run);
+})();
+</script>
+
+</body>
+</html>

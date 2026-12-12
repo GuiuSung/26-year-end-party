@@ -1,0 +1,130 @@
+[
+ {
+  "vw": 1280,
+  "vh": 720,
+  "k": 0,
+  "layout": [
+   1600,
+   900
+  ],
+  "rect": [
+   0,
+   0,
+   1280,
+   720
+  ],
+  "transform": "matrix(0.8, 0, 0, 0.8, -800, -450)",
+  "docOn": false,
+  "hasDoc": false,
+  "stageHidden": false,
+  "remScaling": [],
+  "fullscreenGuard": true,
+  "fullscreenGuardTested": [
+   false,
+   720,
+   300
+  ],
+  "want": {
+   "w": 1280,
+   "h": 720,
+   "k": 0.6667,
+   "engage": false
+  }
+ },
+ {
+  "vw": 1600,
+  "vh": 900,
+  "k": 0,
+  "layout": [
+   1600,
+   900
+  ],
+  "rect": [
+   0,
+   0,
+   1600,
+   900
+  ],
+  "transform": "matrix(1, 0, 0, 1, -800, -450)",
+  "docOn": false,
+  "hasDoc": false,
+  "stageHidden": false,
+  "remScaling": [],
+  "fullscreenGuard": true,
+  "fullscreenGuardTested": [
+   false,
+   900,
+   300
+  ],
+  "want": {
+   "w": 1600,
+   "h": 900,
+   "k": 0.8333,
+   "engage": false
+  }
+ },
+ {
+  "vw": 1280,
+  "vh": 400,
+  "k": 0,
+  "layout": [
+   1600,
+   900
+  ],
+  "rect": [
+   284.44,
+   0,
+   711.11,
+   400
+  ],
+  "transform": "matrix(0.444444, 0, 0, 0.444444, -800, -450)",
+  "docOn": false,
+  "hasDoc": false,
+  "stageHidden": false,
+  "remScaling": [],
+  "fullscreenGuard": true,
+  "fullscreenGuardTested": [
+   false,
+   400,
+   300
+  ],
+  "want": {
+   "w": 1280,
+   "h": 400,
+   "k": 0.3704,
+   "engage": true
+  }
+ },
+ {
+  "vw": 800,
+  "vh": 700,
+  "k": 0,
+  "layout": [
+   1600,
+   900
+  ],
+  "rect": [
+   0,
+   125,
+   800,
+   450
+  ],
+  "transform": "matrix(0.5, 0, 0, 0.5, -800, -450)",
+  "docOn": false,
+  "hasDoc": false,
+  "stageHidden": false,
+  "remScaling": [],
+  "fullscreenGuard": true,
+  "fullscreenGuardTested": [
+   false,
+   700,
+   300
+  ],
+  "want": {
+   "w": 800,
+   "h": 700,
+   "k": 0.4167,
+   "engage": true
+  }
+ }
+]

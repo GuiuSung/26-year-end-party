@@ -8,4 +8,6 @@
 - `N`: 발표자 노트 열기·닫기
 - 주소 뒤 `#번호`로 특정 슬라이드 바로 열기 (예: `#15`)
 
-폰트: [Pretendard](https://github.com/orioncactus/pretendard) (SIL Open Font License 1.1) — 인터넷 없이도 보이도록 `fonts/`에 포함
+폰트: [Pretendard](https://github.com/orioncactus/pretendard) (SIL Open Font License 1.1) — 인터넷 없이도 보이도록 필요한 글자만 `index.html`에 임베딩 (원본은 `fonts/`)
+
+문구를 바꿔 새 글자가 생기면 `pip install fonttools brotli && python3 scripts/embed-font.py` 를 다시 실행하세요.
