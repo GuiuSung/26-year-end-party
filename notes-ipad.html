@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>발표자 노트</title>
+<style>
+:root{--bg:#111;--fg:#f2efe9;--dim:#8d8a84;--acc:#e8b931;--bar:#1c1c1e;--line:#2c2c2e;--fs:36px}
+body.light{--bg:#faf8f4;--fg:#1a1a1a;--dim:#7a7771;--acc:#a8780a;--bar:#efece6;--line:#d9d5cc}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:"Asta Sans","Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;overscroll-behavior:none}
+#app{display:flex;flex-direction:column;height:100dvh;padding-top:env(safe-area-inset-top)}
+.top{display:flex;align-items:center;gap:14px;padding:10px 18px;background:var(--bar);border-bottom:1px solid var(--line);flex:none}
+.num{font:700 22px/1 system-ui;color:var(--acc);min-width:76px}
+.ttl{flex:1;font-size:19px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#timer{font:700 20px/1 ui-monospace,monospace;color:var(--dim);padding:8px 10px;border-radius:10px}
+button{font:600 18px/1 inherit;font-family:inherit;color:var(--fg);background:transparent;border:1px solid var(--line);border-radius:12px;padding:12px 16px;min-height:48px}
+button:active{background:var(--line)}
+.prog{height:4px;background:var(--line);flex:none}.prog i{display:block;height:100%;background:var(--acc);width:0;transition:width .2s}
+#note{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:26px 7vw 40px;font-size:var(--fs);line-height:1.62;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:anywhere}
+#note p{margin:0 0 .75em}
+#note .none{color:var(--dim)}
+.bot{display:flex;align-items:center;gap:10px;padding:10px 18px calc(10px + env(safe-area-inset-bottom));background:var(--bar);border-top:1px solid var(--line);flex:none}
+.bot .nx{flex:1;font-size:16px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.bot .nx b{color:var(--acc);font-weight:600}
+#prev,#next{min-width:130px;font-size:22px;padding:14px 18px}
+#next{background:var(--acc);border-color:var(--acc);color:#111}
+.edge{position:fixed;top:64px;bottom:76px;width:11vw;z-index:2}
+#eL{left:0}#eR{right:0}
+#menu{position:fixed;inset:0;background:var(--bg);z-index:10;display:none;overflow-y:auto;padding:calc(18px + env(safe-area-inset-top)) 18px 30px}
+#menu.on{display:block}
+#menu h2{margin:0 0 14px;font-size:20px;color:var(--dim);font-weight:600}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+#grid button{text-align:left;display:flex;gap:10px;align-items:baseline;padding:14px;font-weight:500;font-size:18px;line-height:1.3}
+#grid button b{color:var(--acc);min-width:28px}
+#grid button.cur{border-color:var(--acc);background:var(--line)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+#toast{position:fixed;left:50%;top:90px;transform:translateX(-50%);background:#000c;color:#fff;padding:10px 18px;border-radius:20px;font-size:17px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+</style></head><body>
+<div id="app">
+ <div class="top"><span class="num" id="num"></span><span class="ttl" id="ttl"></span><button id="timer" title="탭: 시작/정지, 길게: 리셋">00:00</button><button id="mbtn">☰ 목차</button></div>
+ <div class="prog"><i id="pg"></i></div>
+ <div id="note"></div>
+ <div class="bot"><button id="prev">◀ 이전</button><div class="nx" id="nx"></div><button id="next">다음 ▶</button></div>
+</div>
+<div class="edge" id="eL"></div><div class="edge" id="eR"></div>
+<div id="menu"><div class="tools">
+ <button id="fm">가−</button><button id="fp">가＋</button><button id="th">☀/☾ 화면색</button><button id="wl">화면 켜짐 유지</button><button id="rs">처음으로</button><button id="cl">닫기 ✕</button></div>
+ <h2>슬라이드 목차</h2><div id="grid"></div></div>
+<div id="toast"></div>
+<script>
+const D=[{"t": "표지", "n": ["안녕하세요, 벽돌책완독클럽 호스트를 맡고 있는 성건우입니다.", "대딸깍의 시대에 다소 비효율적인 주제로 발표를 하게 되었는데요,", "아마 HFK에 있는 여러 클럽 중 가장 비효율적인 행동을 하고 있는 클럽을 맡고 있어서, 슬기님이 추천하신 게 아닌가 싶습니다.", "이런 큰 자리에서 말씀드리는 건 처음이라 좀 긴장되지만,", "오늘 이 자리가 끝나고 뒤풀이 때나 집에 갈 때 한 번쯤 생각해보면 좋을 화두를 던져 보겠습니다.", "오늘은 유발 하라리의 ‘사피엔스’를 읽으며 요즘의 효율의 시대를 바라본 생각에 대해 말씀드려보겠습니다."]}, {"t": "클럽 소개", "n": ["우선 저희 벽돌책완독클럽을 간단히 소개해드리겠습니다.", "소위 500쪽이 넘는 ‘벽돌책’을 하나 정해 3개월 동안 다 읽는 게 목표인 클럽입니다.", "한 달에 한 번씩 모여서 읽었던 내용들 중에 인상 깊었던 내용도 같이 공유하구요.", "워낙 책이 두껍다보니 졸면서 넘어갔거나, 나는 별로 주의깊게 보지 않았던 부분들을 되짚고 가는 시간이기도합니다.", "다들 한번쯤 벽돌책 혼자 도전했다 실패한 적 있으실 거 같습니다.", "클럽원인 왕교님은 ‘총균쇠’의 프롤로그에 나오는 얄리의 질문만 수차례 반복해서 읽었다고 말씀주셨구요.", "저도 코스모스를 대출하고 1장도 못 읽은 채 반납한 게 몇 번인지 모르겠네요.", "저희 모임에는 완독 외에도 한 가지 더 목표가 있었습니다."]}, {"t": "지적 허영심", "n": ["바로 지적 허영심 부리기입니다.", "소위 꺼드럭댈 수 있는 책들로 골랐습니다.", "매 시즌마다 여러 후보 책들을 추천받는데, 어디 가서 ‘나 이거 읽고 있어’ 하며 꺼드럭댈 수 있고,", "집에 꽂아뒀을 때 멋있는 책 위주로 골랐습니다."]}, {"t": "코스모스 · 사피엔스 · 총균쇠", "n": ["코스모스, 사피엔스, 총균쇠 모두 다 아는 명작인데, 표지도 예쁘더라구요.", "다소 불순한(?) 취지로 보일 수도 있지만, 저는 이런 허영심은 우리 삶에 필요한 게 아닐까 싶습니다."]}, {"t": "이동진이 말하는 허영심", "n": ["개인적으로 좋아하는 이동진 평론가님도 “문화에서는 허영이 필요하다”고 말한 적이 있습니다.", "허영이 있다는 건 자기 마음속의 빈 곳을 스스로 의식한다는 것이고, 그래서 그걸 채우려고 노력하게 된다는 거죠.", "반대로 허영이 없으면 다른 걸 마음으로 초대할 구석이 없어서, 새로운 문화적 시선, 세상을 보는 새로운 창에 문을 닫아버리게 된다고요.", "그래서 허영심이 기반이 되어 어려운 영화도 보게되고, 그런 시간들이 5분씩 쌓이면 도약의 순간이 온다고도 했죠."]}, {"t": "대딸깍의 시대", "n": ["그거 굳이 그 두꺼운 책을 왜 읽느냐는 질문을 자주 받습니다. 대딸깍의 시대에 그냥 요약 정리한 거 보면 안 되냐구요.", "지금 시대에 굳이굳이 이걸 뭐하러 하는지 의문이 드는 게 어쩌면 당연한 것 같습니다.", "3초면 내용 요약을 다 해주고, 유튜브에도 10분 압축본이 널려 있으니까요.", "그런데 과연 우리가 생각하는 그 효율적인 방식들이 우리의 삶을 더 낫게 해주었을까요?", "이 질문에 대해 ‘사피엔스’를 통해 좀 더 고민해보겠습니다."]}, {"t": "『사피엔스』 요약", "n": ["간략하게 사피엔스 책에 대해 설명드리겠습니다.", "별 볼 일 없던 사피엔스라는 종이 어떻게 지구의 주인이 되었는지를 설명하는 책인데요,", "첫 번째 전환점은 인지혁명입니다. 사피엔스는 신이나 국가처럼 ‘눈에 보이지 않는 이야기’를 믿는 능력이 있고, 이를 여럿이 함께 믿었기에 낯선 사람끼리도 대규모로 협력할 수 있었습니다.", "두 번째는 농업혁명입니다. 사람들이 한곳에 정착해 농사를 짓기 시작한 사건인데, 오늘 자세히 말씀드릴 부분이라 잠시 뒤에 다시 돌아오겠습니다.", "이후 인류는 돈, 제국, 종교라는 ‘눈에 보이지 않는 것’을 믿으며 점점 하나의 세계로 묶였고,", "세 번째 전환점인 과학혁명에서는 \"우리는 모른다\"는 인정에서 출발해, 자본주의와 결합하며 신에 가까운 힘을 손에 넣었습니다."]}, {"t": "농업혁명 = 문명의 시작", "n": ["이 중 농업혁명에 대해 먼저 살펴 보겠습니다.", "학교에서는 아마 이렇게 배우셨을 겁니다.", "약 1만 년 전, 떠돌며 사냥하고 열매를 따먹으며 수렵 채집하던 인류가 밀과 쌀을 기르며 한곳에 정착했다.", "덕분에 남는 식량이 생겼고, 그 위에 마을과 도시, 문자와 국가가 세워졌다.", "그래서 농업혁명은 문명의 시작이자 인류 진보의 첫걸음이다."]}, {"t": "농업혁명 = 역사상 최대의 사기", "n": ["그런데 하라리는 이걸 ‘역사상 최대의 사기’라고 부릅니다.", "식량이 늘어난 건 맞지만, 그게 개인의 더 나은 삶으로 이어지지는 않았다는 거죠.", "처음엔 응?하게 되는데, 이 부분을 읽다보면 끄덕끄덕하면서 지금의 우리 삶이랑 비슷하여 씁쓸하기도 합니다.", "역사상 최대의 사기인 첫번째 이유는 더 고되게 일하게 되었다는 것입니다.", "저희 생각과 달리 수렵채집인은 하루 몇 시간만 먹을 것을 구하면 됐다고 합니다. 먹을 거 찾고 나면 나머지 시간은 뭐 쉬는거죠 ㅎㅎ", "그에 반해 농업을 시작한 우리 농부는 해 뜰 때부터 해 질 때까지 밭을 갈고, 물을 대고, 잡초를 뽑아야 했습니다.", "이 시기 유골에서 디스크, 관절염, 탈장 같은 흔적이 늘어난 것도 그래서입니다.", "두번째 이유는 농업혁명 이후 더 단조롭게 먹게 되었다는 겁니다.", "수렵채집인은 수십 가지 동식물을 먹었지만, 농부는 밀이나 쌀 같은 한두 가지 작물에 기대야 했고, 가뭄이나 병충해가 한 번 오면 그대로 굶주렸습니다.", "마지막으론 더 위험해졌다는 겁니다.", "농업을 채택하며 가축도 많이 기르게 되었고,", "현대 사회의 ‘위생’에 대한 개념이 당시엔 없었다보니, 사람과 가축이 한데 모여 살고 화장실이란 것도 없었다보니 전염병이 퍼지기 쉬워졌죠.", "그리고 이제 식량을 쌓아둘 수 있으니, 창고에 있는 곡식과 경작지를 지키느라 다툼도 늘 수 밖에 없었다는 거죠."]}, {"t": "밀이 인간을 길들였다", "n": ["그래서 하라리는 이렇게 뒤집어 말합니다.", "인간이 밀을 길들인 게 아니라, 밀이 인간을 길들였다고요.", "중동에서 자라던 작은 풀이던 밀은 전 세계로 퍼졌지만, 그걸 키우는 사람들의 삶은 오히려 고달파졌으니까요.", "늘어난 식량은 개인의 여유가 아니라 더 많은 인구, 그리고 소수 엘리트의 부와 권력으로 흘러갔습니다.", "결국 늘어난 건 개인의 행복이 아니라 사피엔스라는 종의 개체 수란 거죠.", "과거로 돌아가기엔 인구도 너무 많이 늘어버렸고, 과거에 수렵 채집 방식으로 살았던 것도 기억하지 못할 만큼 여러 세대가 흐르다 보니, 힘들어도 계속 농사를 지을 수밖에 없었구요."]}, {"t": "사치라는 덫", "n": ["더 쉽게 배불리 먹으려고 시작한 농경은 결국 없어서는 안 될 필수품이 되었고, 사피엔스를 하루 대부분 허리 굽히고 일하게 만들었습니다.", "하라리가 이 대목에 ‘사치라는 덫’이라는 소제목을 붙인 것도 그래서인 것 같구요.", "그리고 이게 1만 년 전 얘기만은 아닌 것 같습니다. 하라리도 책에서 이메일을 예로 드는데요,", "편지보다 훨씬 빠르고 편해졌으니 우리가 더 여유로워졌어야 하는데, 실제로는 하루에 수십 통씩 답장하느라 더 바빠졌죠", "딸깍 한 번 하면 뭐 3초면 긴 글도 요약해주는 시대에 익숙해져서,", "책 한 권 읽기가 버거워진 지금의 우리도, 어쩌면 그 덫 안에 있는 건 아닐까 싶어 씁쓸하긴 하네요."]}, {"t": "상상의 질서", "n": ["조금 더 살펴보겠습니다.", "이렇게 수렵채집 생활에서 벗어나 정착하면서, 수십 명 단위였던 무리가 수천, 수만 명이 모여 사는 마을과 도시가 되었습니다.", "그렇다면 서로 얼굴도 모르는 사피엔스들은 어떻게 다른 동물과 달리 ‘협력’하며 모여 살 수 있었을까요?", "앞서 인지혁명에서 잠깐 말씀드린 것처럼 하라리는 이걸 보이지 않는 것을 믿는 능력, 즉 ‘상상의 질서’를 만들었기 때문이라고 합니다.", "이걸 쉬운 표현으로는 ‘뒷담화’라고 할 수 있는데요.", "‘너’와 ‘나’이외의 다른 사람에 대한 정보를 주고 받을 수 있다는 의미지요.", "그래서 누가 믿을만하고, 누가 거짓말을 하는지에 대해 얘기하며 ‘신뢰하는 사람’의 범위가 커졌다는 겁니다.", "근데 한 사람이 이렇게 관계를 파악하고 유지할 수 있는 규모는 150명 정도라고 해요. 그 이상은 서로 다 알 수가 없으니까요.", "그럼 어떻게 서로 얼굴도 모르는 수천, 수만 명이 협력하느냐. 그게 ‘모두 함께 믿는 이야기’가 있기 때문이란거죠.", "신, 국가, 돈, 법, 회사, 사회의 위계 등 함께 믿기 때문에 작동하는 ‘상상의 질서’를 만들 수 있었다는 것이죠.", "그래서 책을 읽다보면 너무도 당연하게 여겼던 것들이 사실은 내가, 혹은 우리가 그렇게 믿었기 때문에 작동한다는 것을 깨닫게 됩니다."]}, {"t": "보이지 않는 것을 믿는 능력", "n": ["근데 한 사람이 이렇게 관계를 파악하고 유지할 수 있는 규모는 150명 정도라고 해요. 그 이상은 서로 다 알 수가 없으니까요.", "그럼 어떻게 서로 얼굴도 모르는 수천, 수만 명이 협력하느냐. 그게 ‘모두 함께 믿는 이야기’가 있기 때문이란거죠.", "신, 국가, 돈, 법, 회사, 사회의 위계 등 함께 믿기 때문에 작동하는 ‘상상의 질서’를 만들 수 있었다는 것이죠.", "그래서 책을 읽다보면 너무도 당연하게 여겼던 것들이 사실은 내가, 혹은 우리가 그렇게 믿었기 때문에 작동한다는 것을 깨닫게 됩니다."]}, {"t": "영원한 상상의 질서는 없었다", "n": ["그리고 지금 우리에겐 당연해 보여도, 역사에서 영원했던 상상의 질서는 없었습니다.", "수백 년 넘게 제사를 받던 제우스는 신화가 됐고, 소련은 지도에서 사라졌고, 양반과 노비의 구분도 이제는 옛날이야기입니다.", "제가 보기엔 그나마 돈, 국가, 종교라는 질서가 가장 오래 버티고 있는 것 같구요."]}, {"t": "요즘 우리는 어떤 이야기를 믿고 있을까요?", "n": ["이처럼 우리도 사피엔스의 후손으로서 꽤 많은 이야기를 당연하게 믿으며 살아가고 있습니다.", "꼭 신이나 국가 같은 거대한 이야기만 있는 건 아닙니다. 우리가 누군가를 소개할 때, 혹은 나 자신을 설명할 때도 우리는 늘 어떤 이야기에 기대고 있습니다.", "직업, 학벌, 사는 곳처럼, 한 사람을 보장해 준다고 함께 믿어 온 이야기들이요.", "그리고 이 이야기들은 대개 ‘효율’의 얼굴을 하고 있습니다. 좋은 학교에 가고, 좋은 회사에 들어가고, 좋은 동네에 집을 사는 게 인생을 가장 안전하고 효율적으로 사는 길이라는 이야기요.", "물론 이 이야기가 틀렸다는 건 아닙니다.", "저도 오랫동안 믿고 있던 이야기가 있었거든요.", "고등학교 때까지 제 꿈은 공무원이었어요. 교육 분야 행정고시를 보겠다고 사범대에도 진학했습니다.", "그때는 공무원이 되면 평생 걱정 없다는 이야기를, 저뿐만 아니라 다들 당연히 믿었던 것 같아요.", "그런데 군대 전역하고 본격적으로 시험 준비하려고 보니, 분위기가 꽤 달라져 있더라구요", "월급이나 연금 등 처우에 대한 이야기도, 그리고 ‘명예직’에 대한 사회적인 인식도 예전 같지 않구요", "심지어 멘토처럼 삼고 있던 친한 형이 있었는데, 3년 동안 공부해서 사무관 붙고 나서,", "1년 만에 로스쿨 준비를 하는 걸 보며 철석같이 믿고 있던 ‘공무원’에 대한 이야기가 무너졌던 것 같습니다.", "그래서 저도 방향을 틀어 이것저것 해보기 시작했고,", "어쩌다보니 지금은 ‘자동차’회사에서 ‘소프트웨어’ 사업 전략 수립하는 일을 하고 있네요.", "10년 전엔 제가 사기업에 취직할지도, 그것도 자동차 회사일지도, 심지어 거기서 차가 아닌 소프트웨어 사업 관련된 일을 할거라곤 상상도 못했습니다 ㅎㅎ", "다시 돌아와서, 사피엔스가 주는 교훈은,", "우리는 ‘이야기’를 믿는 동물이고,", "그 이야기는 우리가 함께 믿기에 질서가 된 것이며,", "그 질서는 계속해서 변한다는 것입니다.", "부모님 세대에겐 좋은 회사에 들어가면 정년까지 간다는 ‘평생직장’이 당연한 이야기였지만, 지금 그 말을 그대로 믿는 사람은 많지 않죠.", "한때 ‘이 전공이면, 이 자격증이면 평생 먹고산다’던 직업들도 하루아침에 ‘대체될 직업’ 목록에 오르내리고요.", "말은 이렇게 쉽게 하지만 받아들이긴 쉽지 않은 것 같습니다.", "나는 이 이야기를 믿었고, 이 이야기가 나를 증명해 준다고 생각하며 여기에 기대서 살아왔으니까요.", "그렇다면 이 효율의 이야기가 흔들릴 때, 도대체 무엇이 나를 설명해 줄까요? 우리는 어디에 기대야 할까요?"]}, {"t": "마음을 기댈 세계", "n": ["우리가 믿어 온 이야기들이 흔들릴수록 마음의 집이 필요한 것 같습니다.", "제가 좋아하는 정지우 작가님은 예측하기 어려운 시대일수록 각자에게 ‘마음을 기댈 세계’가 있어야 한다고 말합니다.", "종교든, 고전이든, 예술이든, 달리기이든요. 우리가 기댈 곳은 역설적이게도 대개 효율적이지 않은 듯합니다.", "효율적인 것은 다른 목적을 위한 수단이라, 바깥의 기준이 바뀌면 함께 흔들리는데,", "비효율적인 것은 그 자체가 목적이라, 외부의 기준이 바뀌어도 나는 만족하거든요.", "달리 말하면, 남들은 뭐 하러 굳이 하냐고 말하지만, 나는 굳이 내 리소스를 투입해서 하는 것들이겠네요."]}, {"t": "굳이 하는 게 취향", "n": ["그걸 흔히들 취향이라고 하죠.", "아까 농부들이 밀이나 쌀 한두 가지만 먹었다고 말씀드렸죠.", "하라리는 수렵채집인이 오히려 훨씬 다양한 걸 알고, 다양한 걸 먹고, 다양한 기술을 가졌다고 말합니다. 효율을 좇은 농부의 삶은 단조로워졌고요.", "지금의 우리도 마찬가지입니다. 효율적인 선택은 사실 누구나 비슷하거든요.", "다들 얘기하는 ‘갓생’ 사는 사람들의 모습을 떠올려 보세요. 운동하고, 재테크하고, 커리어 개발하고.", "그런데 비효율적인 선택은 다 다른 것 같아요.", "다른 사람들은 이해 못 하더라도 굳이 하는 거요.", "네, 저는 굳이 귀한 시간 내서, 굳이 가방 무겁게 책 들고 다니면서 읽고, 굳이 퇴근하고 1시간 걸려 시청역 와서 사람들이랑 책 얘기도 하고 있습니다."]}, {"t": "\"그거 굳이 왜 해?\"", "n": ["처음엔 허영이라고 할 수 있을 거 같아요.", "그런데 두 권, 세 권 쌓이다 보니 어느덧 저를 소개할 때 꼭 하는 말이 되더라구요.", "이동진 평론가님 말처럼, 어려운 영화도 졸지 않고 본 5분씩이 쌓이면 어느 순간 도약이 온다고 하는데요, 저도 몇 페이지씩 읽은 게 쌓여서 그렇게 된 것 같습니다.", "아 참고로 앞에서 말씀드렸던 왕교님도 같이 이 비효율적인 선택을 하며 지난 시즌에 총균쇠 완독하셨습니다 ㅎㅎ", "정지우 작가님은 앞으로는 내가 무엇을 사랑하고 무엇에 몰입하는지, 내 삶을 어떻게 채워 왔는지가 한 사람을 설명하게 될 거라고 말합니다.", "허영심이든 어떤 계기로든 ‘그거 굳이 왜 해?’라는 것들이 결국 내가 누구인지 설명해 줄 거라고, 저도 믿습니다.", "그리고 그런 것들이 내가 기댈 곳이기도 하구요.", "오해하실까 봐 말씀드리면, 효율이 나쁘다는 얘기는 아닙니다. 저도 회사에선 누구보다 효율을 따지고, 이 발표 준비할 때도 뭐 다들 아시겠지만 ‘그것들’ 도움 많이 받았습니다.", "다만 효율로 아낀 시간과 에너지를 어디에 쓰느냐, 그게 나를 만든다는 거죠.", "효율은 수단이고, 그 끝에 남겨야 할 건 나만의 '굳이'라고 생각합니다.", "그리고 제 다음 발표에는 유진님께서 굳이 제철에 하는 것들에 대해 설명해주실 예정입니다. ㅎㅎ"]}, {"t": "효율 · 상상의 질서 · 취향", "n": ["이제 마무리하겠습니다.", "벽돌책을 왜 읽는지부터 시작해서 사피엔스를 읽으며 생각했던  ‘효율’, ‘우리가 믿는 이야기’ 그리고 ‘취향’에 대해 공유드려보았습니다.", "1만 년 전 사피엔스는 ‘효율적인’ 농경을 선택했다가, 하루 종일 일하게 되었구요 ㅎㅎ", "‘보이지 않는 것을 믿는 능력’을 기반으로 대규모 인원이 돈, 국가, 제도 같은 이야기를 믿고 협력하며 소위 만물의 영장이 되었죠.", "다만, 함께 믿어 온 이야기들도 영원하지는 않았습니다.", "그리고 우리가 평생 보장될 거라 믿어 온 이야기들 역시, 생각보다 빠르게 바뀌고 있구요.", "그럴 때 우리를 붙잡아 주는 건, 남들이 다 인정하는 효율적인 이야기보다는  \"그거 굳이 왜 해?\" 하는 나만의 취향이 아닐까 싶습니다.", "그래서 오늘 뒤풀이 자리에서나 집에 가시는 길에, 한 번쯤 생각해 보셨으면 좋겠습니다.", "내가 당연하게 믿고 있는 이야기는 무엇인지. 그리고 남들은 이해 못 해도 내가 굳이 하고 있는 건 무엇인지.", "귀한 연말 시간에 여기 굳이 와주신 여러분도 어쩌면 효율적이지 않게 시간을 보내고 계시다고 볼 수도 있겠지만,", "이런 시간들과 경험들이 모여 ‘나’의 취향을 만들고, 올해를 돌아봤을 때 마음의 작은 기댈 곳이 되어 주기를 바라겠습니다.", "감사합니다."]}];
+const $=id=>document.getElementById(id),K='sapiens-ipad-v1';
+let S=Object.assign({i:0,fs:36,light:false},JSON.parse(localStorage.getItem(K)||'{}'));
+const save=()=>localStorage.setItem(K,JSON.stringify(S));
+function toast(m){const t=$('toast');t.textContent=m;t.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.opacity=0,1300)}
+function render(){
+ const d=D[S.i];$('num').textContent=(S.i+1)+' / '+D.length;$('ttl').textContent=d.t;
+ $('note').innerHTML=d.n.length?d.n.map(p=>'<p>'+p.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</p>').join(''):'<p class="none">(노트 없음)</p>';
+ $('note').scrollTop=0;setTimeout(hint,30);$('pg').style.width=((S.i+1)/D.length*100)+'%';
+ const n=D[S.i+1];$('nx').innerHTML=n?'다음 <b>'+(S.i+2)+'</b> · '+n.t:'마지막 슬라이드';
+ document.body.classList.toggle('light',S.light);document.documentElement.style.setProperty('--fs',S.fs+'px');
+ $('prev').style.visibility=S.i?'visible':'hidden';
+ [...$('grid').children].forEach((b,k)=>b.classList.toggle('cur',k===S.i));save()}
+function go(i){S.i=Math.max(0,Math.min(D.length-1,i));render()}
+function more(){const n=$('note');return n.scrollTop+n.clientHeight<n.scrollHeight-6}
+function adv(d){const n=$('note');
+ if(d>0){if(more())n.scrollBy({top:n.clientHeight*.82,behavior:'smooth'});else go(S.i+1)}
+ else{if(n.scrollTop>6)n.scrollBy({top:-n.clientHeight*.82,behavior:'smooth'});else go(S.i-1)}}
+function hint(){$('next').textContent=more()?'계속 ▼':'다음 ▶'}
+$('note').addEventListener('scroll',hint,{passive:true});
+$('prev').onclick=()=>adv(-1);$('next').onclick=()=>adv(1);$('eL').onclick=()=>adv(-1);$('eR').onclick=()=>adv(1);
+D.forEach((d,k)=>{const b=document.createElement('button');b.innerHTML='<b>'+(k+1)+'</b><span>'+d.t+'</span>';b.onclick=()=>{$('menu').classList.remove('on');go(k)};$('grid').appendChild(b)});
+$('mbtn').onclick=()=>$('menu').classList.add('on');$('cl').onclick=()=>$('menu').classList.remove('on');
+$('fm').onclick=()=>{S.fs=Math.max(22,S.fs-3);render();toast('글자 '+S.fs)};$('fp').onclick=()=>{S.fs=Math.min(72,S.fs+3);render();toast('글자 '+S.fs)};
+$('th').onclick=()=>{S.light=!S.light;render()};
+$('rs').onclick=()=>{$('menu').classList.remove('on');go(0)};
+let wake=null;async function wl(){try{wake=await navigator.wakeLock.request('screen');toast('화면 꺼짐 방지 ON');wake.onrelease=()=>wake=null}catch(e){toast('이 브라우저는 지원하지 않아요 (설정에서 자동잠금 끄기)')}}
+$('wl').onclick=wl;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&wake===null&&S.wl)wl()});
+// timer
+let t0=null,acc=0,tid=null;const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+function tick(){const s=Math.floor((acc+(t0?Date.now()-t0:0))/1000);$('timer').textContent=fmt(s)}
+function tog(){if(t0){acc+=Date.now()-t0;t0=null;clearInterval(tid);$('timer').style.color=''}else{t0=Date.now();tid=setInterval(tick,500);$('timer').style.color='var(--acc)'}tick()}
+let lp;$('timer').onpointerdown=()=>{lp=setTimeout(()=>{lp=null;if(t0)tog();acc=0;tick();toast('타이머 리셋')},700)};
+$('timer').onpointerup=()=>{if(lp){clearTimeout(lp);tog()}};$('timer').onpointerleave=()=>clearTimeout(lp);
+// swipe + keys
+let sx=0,sy=0;const nt=$('note');
+nt.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+nt.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>90&&Math.abs(dx)>Math.abs(dy)*2)go(S.i+(dx<0?1:-1))},{passive:true});
+document.addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();adv(1)}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();adv(-1)}});
+render();
+</script></body></html>
