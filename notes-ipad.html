@@ -64,9 +64,11 @@ function render(){
  [...$('grid').children].forEach((b,k)=>b.classList.toggle('cur',k===S.i));save()}
 function go(i){S.i=Math.max(0,Math.min(D.length-1,i));render()}
 function more(){const n=$('note');return n.scrollTop+n.clientHeight<n.scrollHeight-6}
+function step(){const n=$('note'),r=n.getBoundingClientRect(),vh=(window.visualViewport?visualViewport.height:innerHeight),
+ vis=Math.min(n.clientHeight,vh-r.top-$('nx').parentElement.offsetHeight);return Math.max(120,vis*.8)}
 function adv(d){const n=$('note');
- if(d>0){if(more())n.scrollBy({top:n.clientHeight*.82,behavior:'smooth'});else go(S.i+1)}
- else{if(n.scrollTop>6)n.scrollBy({top:-n.clientHeight*.82,behavior:'smooth'});else go(S.i-1)}}
+ if(d>0){if(more())n.scrollTo({top:n.scrollTop+step(),behavior:'auto'});else go(S.i+1)}
+ else{if(n.scrollTop>6)n.scrollTo({top:Math.max(0,n.scrollTop-step()),behavior:'auto'});else go(S.i-1)}}
 function hint(){$('next').innerHTML=more()?'계속<br>▼':'다음<br>▶'}
 $('note').addEventListener('scroll',hint,{passive:true});
 $('prev').onclick=()=>adv(-1);$('next').onclick=()=>adv(1);
